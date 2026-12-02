@@ -1151,6 +1151,14 @@ window.MappingFigure = (function () {
                 .attr("x2", x1).attr("y2", midY)
                 .attr("stroke", "#000000").attr("stroke-width", 1)
                 .style("cursor", "pointer");
+            /* Invisible hit-area spanning the band's row so the 1px line is
+               easy to click; rows tile exactly, so it cannot overlap others */
+            link.append("rect")
+                .attr("x", x0).attr("y", y)
+                .attr("width", Math.max(1, x1 - x0))
+                .attr("height", EACH_GENE_HEIGHT)
+                .attr("fill", "transparent")
+                .style("cursor", "pointer");
             var dir = h.query_strand === "-" ? -1 : 1;
             drawStrandArrows(link, x0, x1, y, midY, dir, "#666666", 8);
             link.append("title").text(title);
