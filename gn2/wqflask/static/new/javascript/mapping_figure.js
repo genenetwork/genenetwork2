@@ -1894,10 +1894,11 @@ window.MappingFigure = (function () {
                     var tickIndex =
                         Math.round(tick / distScale + 1e-9);
                     if ((tickIndex - 1) % labelStride === 0) {
-                        /* labels read downwards */
+                        /* labels read downwards, glyph body centred on the tick */
                         g.append("text")
                             .attr("transform", "translate(" + x + "," + (chartH + 10) + ") rotate(90)")
                             .attr("text-anchor", "start")
+                            .attr("dominant-baseline", "central")
                             .attr("font-family", FONT)
                             .attr("font-size", TICK_LABEL_SIZE + "px")
                             .attr("fill", "#000")
