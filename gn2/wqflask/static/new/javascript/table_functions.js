@@ -15,13 +15,20 @@ recheckRows = function(theTable, checkedRows){
   }
 }
 
+// Return the data row indexes of the checked rows.
 getCheckedRows = function(tableId){
-  let checkedRows = []
-  $("#" + tableId + " input.checkbox").each(function(index){
-    if ($(this).prop("checked") == true){
-      checkedRows.push(index);
+  if (!$.fn.DataTable.isDataTable("#" + tableId)) {
+    return [];
+  }
+
+  let rowNodes = $("#" + tableId).DataTable().rows().nodes();
+  let checkedRows = [];
+
+  for (let i = 0; i < rowNodes.length; i++) {
+    if ($(rowNodes[i]).find("input.checkbox").prop("checked")) {
+      checkedRows.push(i);
     }
-  });
+  }
 
   return checkedRows
 }
