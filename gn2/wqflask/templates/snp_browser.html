@@ -557,16 +557,26 @@
       }
       csv.push(headers.join(","));
 
+      var rows_to_export = [];
       for (let i = 1; i < rows.length; i++) {
-        var row = [], cols = rows[i].querySelectorAll("td");
-        var checkBox = rows[i].querySelector("input");
-
-        if(checkBox.checked == true) {
-          for (let j = 1; j < cols.length; j++)
-            row.push(cols[j].innerText);
-
-            csv.push(row.join(","));
+        if (rows[i].querySelector("input").checked == true) {
+          rows_to_export.push(i);
         }
+      }
+
+      // Nothing checked: export every row shown
+      if (rows_to_export.length == 0) {
+        for (let i = 1; i < rows.length; i++) {
+          rows_to_export.push(i);
+        }
+      }
+
+      for (let i = 0; i < rows_to_export.length; i++) {
+        var row = [], cols = rows[rows_to_export[i]].querySelectorAll("td");
+        for (let j = 1; j < cols.length; j++)
+          row.push(cols[j].innerText);
+
+        csv.push(row.join(","));
       }
 
       var csvFile = new Blob([csv.join("\n")], {type: "text/csv"});
