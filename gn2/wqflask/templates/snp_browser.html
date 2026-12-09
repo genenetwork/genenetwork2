@@ -546,6 +546,15 @@
 
     
 
+    // Quote CSV fields containing commas, quotes or newlines (e.g. "Sanger, UCLA")
+    function csvField(value) {
+      var text = String(value);
+      if (/[",\n\r]/.test(text)) {
+        return '"' + text.replace(/"/g, '""') + '"';
+      }
+      return text;
+    }
+
     $("input[name=export_csv]").click(function() {
       var csv = [];
       var rows = document.querySelectorAll("table tr");
@@ -553,7 +562,7 @@
       var headers = [];
       var col_header = rows[0].querySelectorAll("th");
       for(let i = 1; i < col_header.length; i++) {
-        headers.push(col_header[i].getAttribute("name"));
+        headers.push(csvField(col_header[i].getAttribute("name")));
       }
       csv.push(headers.join(","));
 
@@ -574,7 +583,7 @@
       for (let i = 0; i < rows_to_export.length; i++) {
         var row = [], cols = rows[rows_to_export[i]].querySelectorAll("td");
         for (let j = 1; j < cols.length; j++)
-          row.push(cols[j].innerText);
+          row.push(csvField(cols[j].innerText));
 
         csv.push(row.join(","));
       }
