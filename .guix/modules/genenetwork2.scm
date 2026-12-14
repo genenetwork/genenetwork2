@@ -30,4 +30,13 @@
                         #:select? (or (git-predicate %source-dir)
                                       (const #t))))))
 
+(define-public genenetwork2-all-tests
+  (package
+    (inherit genenetwork2)
+    (native-inputs
+     (modify-inputs (package-native-inputs gn:genenetwork2)
+       (prepend python-mypy)
+       (prepend python-pylint)
+       (prepend python-coverage)))))
+
 genenetwork2
