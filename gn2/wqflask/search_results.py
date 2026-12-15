@@ -27,6 +27,7 @@ from gn2.utility.type_checking import is_str
 
 logger = logging.getLogger(__name__)
 MAX_SEARCH_RESULTS = 50000 # Max number of search results, passed to Xapian search (this needs to match the value in GN3!)
+ALIAS_REQUEST_TIMEOUT = 3  # seconds
 
 
 def decode_db_text(b):
@@ -486,6 +487,11 @@ def insert_newlines(string, every=64):
 
 
 def get_alias_terms(symbol, species):
+    """Return search terms for the gene's aliases.
+
+    If the alias service is slow/unreachable, return no aliases
+    rather than stalling or failing the whole search.
+    """
     if species == "mouse":
         symbol_string = symbol.capitalize()
     elif species == "human":
@@ -496,17 +502,32 @@ def get_alias_terms(symbol, species):
     filtered_aliases = []
     aliases_uri = urljoin(GN_GUILE_SERVER_URL, f"gene/aliases/{symbol_string}")
     logger.info("Aliases query URI is: %s", aliases_uri)
-    response = requests.get(aliases_uri)
-    if response:
-        alias_list = json.loads(response.content)
+    try:
+        response = requests.get(aliases_uri, timeout=ALIAS_REQUEST_TIMEOUT)
+    except requests.exceptions.RequestException as exc:
+        logger.warning("Alias lookup for %s failed (%s); ignoring aliases.",
+                       symbol, exc)
+        return []
 
-        seen = set()
-        for item in alias_list:
-            if item in seen:
-                continue
-            else:
-                filtered_aliases.append(item)
-                seen.add(item)
+    if not response:
+        logger.warning("Alias lookup for %s returned HTTP %s; ignoring aliases.",
+                       symbol, response.status_code)
+        return []
+
+    try:
+        alias_list = json.loads(response.content)
+    except ValueError:
+        logger.warning("Alias lookup for %s returned invalid JSON; ignoring aliases.",
+                       symbol)
+        return []
+
+    seen = set()
+    for item in alias_list:
+        if item in seen:
+            continue
+        else:
+            filtered_aliases.append(item)
+            seen.add(item)
 
     alias_terms = []
     for alias in filtered_aliases:
