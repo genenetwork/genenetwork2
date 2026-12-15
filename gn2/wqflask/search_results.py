@@ -106,7 +106,7 @@ class SearchResultPage:
             # HTTP call -- so an exception here means NO fallback ran. Log the
             # traceback, otherwise those failures are indistinguishable from
             # "the search legitimately found nothing".
-            logger.exceptio(
+            logger.exception(
                 "Search failed. Setting 'search_term_exists' to 'False'.",
                 exc_info=True)
             self.search_term_exists = False
