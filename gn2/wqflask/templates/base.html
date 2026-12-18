@@ -136,7 +136,7 @@
 	<br/>
 	{% endif %}
         <!-- Navbar ================================================== -->
-        <div id="navbar" class="navbar navbar-inverse navbar-static-top pull-left navbar-test"
+        <div id="navbar" class="navbar navbar-inverse navbar-static-top pull-left navbar-test{% if debug_banner %} navbar-debug{% endif %}"
              role="navigation"
              style="width: 100%;
                     min-width: 1000px;
@@ -150,6 +150,9 @@
 				GeneNetwork
 				{% if is_test_feature_enabled %}
 				[CD]
+				{% endif %}
+				{% if debug_banner %}
+				<span class="debug-tag">(DEBUG)</span>
 				{% endif %}
 			    </a>
                         </li>

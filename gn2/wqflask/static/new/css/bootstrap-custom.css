@@ -7568,3 +7568,25 @@ button.close {
     float: none;
     margin: 0 auto;
 }
+
+/* Debug deployments (DEBUG_BANNER, set by the dev containers): a dark red bar
+   and a (DEBUG) tag, so such a page cannot be mistaken for production. */
+.navbar.navbar-debug {
+    background-color: #7b1113;
+    border-color: #4a0a0b;
+}
+.navbar.navbar-debug .nav > li > a,
+.navbar.navbar-debug .navbar-brand {
+    color: #f8d7d5;
+}
+.navbar.navbar-debug .nav > li > a:hover,
+.navbar.navbar-debug .nav > li > a:focus {
+    color: #ffffff;
+    background-color: #5c0c0e;
+}
+.navbar .debug-tag {
+    color: #ffd7d5;
+    font-size: 0.8em;
+    letter-spacing: 0.08em;
+    vertical-align: super;
+}
