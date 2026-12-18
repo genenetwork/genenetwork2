@@ -111,8 +111,15 @@ class SearchResultPage:
                 "Search failed. Setting 'search_term_exists' to 'False'.",
                 exc_info=True)
             self.search_term_exists = False
+            # A failure here is the search backend's, not the visitor's: say so
+            # rather than blaming the search terms, which is what the error
+            # page used to do for a server with no Xapian index.
+            self.search_error = (
+                "The search service could not be reached or has no search "
+                "index: %s" % (str(exc).strip() or type(exc).__name__))
 
         self.too_many_results = False
+        self.search_error = getattr(self, "search_error", None)
         if self.search_term_exists:
             if len(self.results) > max_result_count:
                 self.trait_list = []

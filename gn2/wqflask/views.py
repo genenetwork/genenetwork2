@@ -261,8 +261,12 @@ def search_page():
 
     if valid_search:
         return render_template("search_result_page.html", **result)
-    else:
-        return render_template("search_error.html")
+    if result.get('search_error'):
+        # The backend failed, not the query: 503 so a monitor (and a person)
+        # can tell this apart from "your search terms were wrong".
+        return render_template("search_error.html",
+                               search_error=result['search_error']), 503
+    return render_template("search_error.html")
 
 
 def is_valid_gnqna_user(session_info, request) -> bool:
@@ -332,6 +336,15 @@ def gsearchact():
                 "the terms to search for to be provided. One of these, or both "
                 "were not provided. Please try your search again.")
         ) from _verr
+    except requests.exceptions.HTTPError as _httperr:
+        # The search itself is GN3's (/api/search), and it answers 500 when the
+        # deployment has no Xapian index.  That is this server's problem, not
+        # the visitor's search: say so, and answer 503 so a monitor can see it.
+        current_app.logger.exception("Global search failed.")
+        return render_template(
+            "search_error.html",
+            search_error=("The search service could not run this search: %s"
+                          % _httperr)), 503
     search_type = request.args["type"]
     is_user_logged_in = session_info().get("user", {}).get("logged_in", False)
 
