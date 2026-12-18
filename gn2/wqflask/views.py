@@ -95,6 +95,7 @@ from gn2.utility.tools import USE_REDIS
 from gn2.utility.tools import REDIS_URL
 from gn2.utility.tools import GN_GUILE_SERVER_URL
 from gn2.utility.tools import GN_SERVER_URL
+from gn2.utility.tools import GN_MENU_URL
 from gn2.utility.tools import GN3_LOCAL_URL
 from gn2.utility.tools import JS_TWITTER_POST_FETCHER_PATH
 from gn2.utility.tools import JS_GUIX_PATH
@@ -191,7 +192,7 @@ def index_page():
     def __render__(colls):
         return render_template("index_page.html",
                                version=current_app.config.get("GN_VERSION"),
-                               gn_server_url=GN_SERVER_URL,
+                               gn_server_url=GN_MENU_URL,
                                anon_collections=(
                                    colls if user_logged_in() else []),
                                anon_id=anon_id)
@@ -727,7 +728,7 @@ def submit_trait_form():
     return render_template(
         "submit_trait.html",
         species_and_groups=species_and_groups,
-        gn_server_url=GN_SERVER_URL,
+        gn_server_url=GN_MENU_URL,
         version=current_app.config.get("GN_VERSION"))
 
 

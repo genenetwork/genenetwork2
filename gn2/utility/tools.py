@@ -282,6 +282,15 @@ REDIS_URL = get_setting('REDIS_URL')
 USE_GN_SERVER = get_setting_bool('USE_GN_SERVER')
 
 GENENETWORK_FILES = get_setting('GENENETWORK_FILES')
+# What gn_server_url in the templates points at, i.e. the base the dataset
+# dropdown fetches <base>/menu/generate/json from.  That endpoint is GN3's, and
+# this is the *browser's* base for it, which is not always the same as
+# GN_SERVER_URL (that one is for GN2's own server-side calls to GN3): the dev
+# containers embed GN3 behind nginx and set this to the relative /api3, so the
+# dropdown is same-origin.  Production leaves it at GN_SERVER_URL, which there
+# is https://genenetwork.org/api3/ -- same origin as the UI by construction.
+GN_MENU_URL = get_setting('GN_MENU_URL') or get_setting('GN_SERVER_URL')
+
 JS_GUIX_PATH = get_setting('JS_GUIX_PATH')
 assert_dir(JS_GUIX_PATH)
 JS_GN_PATH = get_setting('JS_GN_PATH')
