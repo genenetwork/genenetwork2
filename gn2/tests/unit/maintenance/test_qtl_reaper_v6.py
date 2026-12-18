@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+
 SCRIPT = Path(__file__).parents[4] / "scripts/maintenance/QTL_Reaper_v6.py"
 SPEC = importlib.util.spec_from_file_location("qtl_reaper_v6", SCRIPT)
 qtl_reaper = importlib.util.module_from_spec(SPEC)
@@ -108,3 +109,16 @@ def test_run_qtlreaper_builds_the_expected_command():
         "--permu_output", "permu.txt",
     ]
     assert kwargs["check"] is True
+
+
+def test_write_traits_file_reports_progress(tmp_path):
+    """Report progress while reading probe rows."""
+    calls = []
+    qtl_reaper.write_traits_file(
+        ((index, {"S1": 1.0}) for index in range(3)),
+        ("S1",),
+        tmp_path / "traits.tsv",
+        min_strains=1,
+        progress=calls.append,
+        progress_every=2)
+    assert calls == [2]
