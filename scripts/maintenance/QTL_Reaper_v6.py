@@ -97,14 +97,19 @@ def group_probe_values(rows, genotype_strains):
         yield current_id, values
 
 
-def write_traits_file(
-        probe_values, genotype_strains, path, min_strains=MIN_STRAINS):
+def write_traits_file(# pylint: disable=[too-many-arguments,too-many-positional-arguments]
+        probe_values, genotype_strains, path, min_strains=MIN_STRAINS,
+        progress=None, progress_every=1000):
     """Write a rust-qtlreaper traits file; return the number of traits."""
     written = 0
+    seen = 0
     with open(path, "w", encoding="utf-8", newline="") as outfile:
         writer = csv.writer(outfile, delimiter="\t", lineterminator="\n")
         writer.writerow(("Trait", *genotype_strains))
         for probe_id, values in probe_values:
+            seen += 1
+            if progress is not None and seen % progress_every == 0:
+                progress(seen)
             if len(values) < min_strains:
                 continue
             writer.writerow((
@@ -223,6 +228,7 @@ def run_qtl_reaper(# pylint: disable=[too-many-arguments,too-many-locals]
         conn, genotype_dir, freeze_ids, *,
         qtlreaper, min_strains=MIN_STRAINS, batch_size=1000):
     """Recompute and persist QTL results for the requested freezes."""
+    print("Fetching InbredSet and freeze metadata...", flush=True)
     with conn.cursor() as cursor:
         inbred_sets = _fetch_inbred_sets(cursor, genotype_dir)
         freeze_ids = ([int(freeze_id) for freeze_id in freeze_ids]
@@ -230,11 +236,14 @@ def run_qtl_reaper(# pylint: disable=[too-many-arguments,too-many-locals]
         freeze_ids = [freeze_id for freeze_id in freeze_ids
                       if freeze_id != 215]
         if not freeze_ids:
+            print("No freezes to process.", flush=True)
             return
+        print(f"Processing {len(freeze_ids)} freeze(s).", flush=True)
         freeze_inbred_sets = _fetch_freeze_inbred_sets(cursor, freeze_ids)
 
     strain_cache = {}
     for freeze_id in freeze_ids:
+        print(f"Freeze {freeze_id}: fetching probe data...", flush=True)
         inbred_id = freeze_inbred_sets.get(freeze_id)
         if inbred_id is None:
             print(f"Skipping freeze {freeze_id}: no InbredSet found")
@@ -261,14 +270,20 @@ def run_qtl_reaper(# pylint: disable=[too-many-arguments,too-many-locals]
                         genotype_strains),
                     genotype_strains,
                     Path(tmpdir) / "traits.tsv",
-                    min_strains=min_strains)
+                    min_strains=min_strains,
+                    progress=lambda seen, _freeze_id=freeze_id: print(
+                        f"Freeze {_freeze_id}: read {seen} probe rows...",
+                        flush=True))
             finally:
                 data_cursor.close()
 
             if count == 0:
-                print(f"Skipping freeze {freeze_id}: no usable traits")
+                print(f"Skipping freeze {freeze_id}: no usable traits",
+                      flush=True)
                 continue
 
+            print(f"Freeze {freeze_id}: wrote {count} usable traits; "
+                  f"running {qtlreaper}...", flush=True)
             output_path = Path(tmpdir) / "output.tsv"
             run_qtlreaper(
                 qtlreaper,
@@ -276,12 +291,15 @@ def run_qtl_reaper(# pylint: disable=[too-many-arguments,too-many-locals]
                 Path(tmpdir) / "traits.tsv",
                 output_path,
                 permu_output_path=Path(tmpdir) / "permutations.txt")
+            print(f"Freeze {freeze_id}: qtlreaper finished; parsing...",
+                  flush=True)
             best = parse_highest_lrs(output_path)
             updates = build_updates(freeze_id, best)
             with conn.cursor() as update_cursor:
                 _update_probe_xrefs(update_cursor, updates, batch_size)
             conn.commit()
-            print(f"Freeze {freeze_id}: updated {len(updates)} probes")
+            print(f"Freeze {freeze_id}: updated {len(updates)} probes",
+                  flush=True)
 
 
 def main():
