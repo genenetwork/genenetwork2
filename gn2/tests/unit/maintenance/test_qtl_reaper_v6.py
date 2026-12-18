@@ -1,0 +1,110 @@
+"""Tests for the QTLReaper maintenance script."""
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).parents[4] / "scripts/maintenance/QTL_Reaper_v6.py"
+SPEC = importlib.util.spec_from_file_location("qtl_reaper_v6", SCRIPT)
+qtl_reaper = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(qtl_reaper)
+
+
+def test_read_genotype_strains_without_mb(tmp_path):
+    """Read the strain names from a genotype header without Mb."""
+    genotype = tmp_path / "test.geno"
+    genotype.write_text(
+        "# metadata\n"
+        "@type:riset\n"
+        "Chr\tLocus\tcM\tS1\tS2\n"
+        "1\tm1\t0.0\tA\tT\n",
+        encoding="utf-8")
+    assert qtl_reaper.read_genotype_strains(genotype) == ("S1", "S2")
+
+
+def test_read_genotype_strains_with_mb(tmp_path):
+    """Read the strain names from a genotype header with Mb."""
+    genotype = tmp_path / "test.geno"
+    genotype.write_text(
+        "Chr\tLocus\tcM\tMb\tS1\tS2\n"
+        "1\tm1\t0.0\t1.0\tA\tT\n",
+        encoding="utf-8")
+    assert qtl_reaper.read_genotype_strains(genotype) == ("S1", "S2")
+
+
+def test_group_probe_values_groups_and_filters_strains():
+    """Group probe values by ProbeSetId and drop strains absent from the file."""
+    rows = (
+        (1, "S1", 1.0),
+        (1, "S2", 2.0),
+        (1, "other", 9.0),
+        (2, "S1", 3.0),
+    )
+    assert list(qtl_reaper.group_probe_values(rows, ("S1", "S2"))) == [
+        (1, {"S1": 1.0, "S2": 2.0}),
+        (2, {"S1": 3.0}),
+    ]
+
+
+def test_write_traits_file_uses_na_for_missing_values(tmp_path):
+    """Write the traits header and use NaN for missing values."""
+    traits = tmp_path / "traits.tsv"
+    written = qtl_reaper.write_traits_file(
+        ((10, {"S1": 1.5, "S2": None}),
+         (11, {"S1": 2.0})),
+        ("S1", "S2"),
+        traits,
+        min_strains=2)
+    assert written == 1
+    assert traits.read_text(encoding="utf-8").splitlines() == [
+        "Trait\tS1\tS2",
+        "10\t1.5\tNaN",
+    ]
+
+
+def test_parse_highest_lrs_picks_the_maximum_per_trait(tmp_path):
+    """Parse the CSV output and keep the highest-LRS row per trait."""
+    output = tmp_path / "output.tsv"
+    output.write_text(
+        "ID\tLocus\tChr\tcM\tMb\tLRS\tAdditive\tpValue\n"
+        "T1\tm1\t1\t0.0\t1.0\t5.0\t0.5\t0.10\n"
+        "T1\tm2\t1\t2.0\t3.0\t9.0\t0.7\t0.01\n"
+        "T2\tm3\t2\t1.0\t4.0\t3.0\t0.2\t0.50\n",
+        encoding="utf-8")
+    assert qtl_reaper.parse_highest_lrs(output) == {
+        "T1": (9.0, "m2", 0.7),
+        "T2": (3.0, "m3", 0.2),
+    }
+
+
+def test_build_updates_clamps_infinite_lrs():
+    """Clamp infinite LRS values and build ProbeSetXRef update tuples."""
+    assert qtl_reaper.build_updates(
+        7, {"1": (float("inf"), "m1", 0.5)}) == [
+            ("m1", 10000.0, 0.5, 1, 7)]
+
+
+def test_run_qtlreaper_builds_the_expected_command():
+    """Invoke rust-qtlreaper with no permutations and explicit outputs."""
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        calls = []
+
+        def fake_run(command, **kwargs):
+            calls.append((command, kwargs))
+
+        monkeypatch.setattr(qtl_reaper.subprocess, "run", fake_run)
+        qtl_reaper.run_qtlreaper(
+            "qtlreaper", "geno.geno", "traits.tsv", "output.tsv",
+            permu_output_path="permu.txt")
+
+    command, kwargs = calls[0]
+    assert command == [
+        "qtlreaper",
+        "--geno", "geno.geno",
+        "--traits", "traits.tsv",
+        "-n", "0",
+        "-o", "output.tsv",
+        "--permu_output", "permu.txt",
+    ]
+    assert kwargs["check"] is True
