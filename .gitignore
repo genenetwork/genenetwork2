@@ -19,3 +19,6 @@ wqflask/.coverage
 wqflask/coverage_html_report
 .aider*
 /.instance*
+ai-memory.sqlite
+ai-memory.sqlite-journal
+ai-memory.sqlite-wal
