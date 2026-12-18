@@ -35,3 +35,7 @@ on `PATH`, pass it explicitly:
 python3 QTL_Reaper_v6.py --qtlreaper /path/to/qtlreaper dbconfig \
     /gnshare/gn/web/genotypes/ 1234
 ```
+
+The script prints its phase and progress to stdout (flushed), including when it
+is fetching probe rows, when it starts `qtlreaper`, and when it updates the
+database.
