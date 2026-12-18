@@ -35,8 +35,9 @@ python delete_phenotypes.py /home/acenteno/copyfrom_spring211/Maintenance/datase
 QTL_Reaper_v6.py
 ==========================
 Mainly used to perform QTL reaper and obtain Max LRS values.
+This script is Python 3 and invokes rust-qtlreaper's `qtlreaper` binary.
 Run QTL_Reaper_v6.py as:
-python QTL_Reaper_v6.py (and GN accession number here)
+python3 QTL_Reaper_v6.py <dbconfig> <genotype-dir> [ProbeSetFreezeIds ...]
 
 ==========================
 Update_Case_Attributes_MySQL_tab.py

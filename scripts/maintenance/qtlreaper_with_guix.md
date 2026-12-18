@@ -1,6 +1,12 @@
-To run the qtlreaper scripts (QTL_Reaper_v6.py or any other pythonscript that imports "reaper"):
+To run the QTLReaper scripts (for example `QTL_Reaper_v6.py`):
 
-Download the manifest file here - https://github.com/genenetwork/genenetwork2/blob/ca0649f4100125748082a7513b06a555cc9d3f4e/scripts/maintenance/manifest.scm
+The maintenance manifest installs Python 3, `python-mysqlclient` and
+`rust-qtlreaper` (the latter from the `guix-bioinformatics` channel's
+`(gn packages genenetwork-rust)` module). `QTL_Reaper_v6.py` no longer imports
+the Python 2 `reaper` extension; it invokes the `qtlreaper` binary as a
+subprocess.
+
+Download the manifest file here - https://github.com/genenetwork/genenetwork2/blob/master/scripts/maintenance/manifest.scm
 
 Create the guix profile:
 
@@ -22,4 +28,10 @@ unset GUIX_PROFILE
 source ~/opt/qtlreaper-profile/etc/profile
 ```
 
-Then the script should run!
+Then the script should run with the `qtlreaper` binary on `PATH`. If it is not
+on `PATH`, pass it explicitly:
+
+```bash
+python3 QTL_Reaper_v6.py --qtlreaper /path/to/qtlreaper dbconfig \
+    /gnshare/gn/web/genotypes/ 1234
+```
