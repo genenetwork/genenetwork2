@@ -1150,6 +1150,26 @@ def show_trait_page():
 
         return redirect(url_for("index_page"))
 
+    def __show_trait_error__(err):
+        """Explain why the trait page cannot be shown.
+
+        The usual reason on a fresh deployment is that the authorisation
+        server has no resource for the trait: gn-auth keeps its own record of
+        every dataset and trait it is willing to serve, and this one's has not
+        been populated.  A 404 from gn-auth is therefore the server's gap, not
+        a bad link -- and it deserves a status a monitor can see, not a blank
+        page.
+        """
+        status = 404 if getattr(err, "status_code", 500) == 404 else 503
+        return render_template("show_trait_error.html",
+                               trait_error={
+                                   "dataset": dataset,
+                                   "trait_id": trait_id,
+                                   "status": status,
+                                   "auth_server": current_app.config.get(
+                                       "AUTH_SERVER_URL", ""),
+                               }), status
+
     def __show_trait__(databag):
         with database_connection(get_setting("SQL_URI")) as conn, conn.cursor() as cursor:
 
@@ -1189,7 +1209,7 @@ def show_trait_page():
                 item for item in privileges_data["privileges"])
         }
     ).either(
-        with_flash_error(render_template("show_trait_error.html")),
+        with_flash_error(__show_trait_error__),
         __show_trait__)
 
 @app.route("/save_trait", methods=('POST',))
