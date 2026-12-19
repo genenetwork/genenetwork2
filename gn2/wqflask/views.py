@@ -1483,7 +1483,13 @@ def loading_page():
     wanted = [name for name in
               (initial_start_vars.get('wanted_inputs') or "").split(",")
               if name]
-    if not wanted:
+    # A trait/mapping tool sends wanted_inputs and the fields to compute with; a
+    # *collection* tool (correlation matrix, network graph, WGCNA, CTL, heatmap,
+    # comparison bar chart, partial correlations) submits the search page's form
+    # with tool_used and trait_list and no wanted_inputs at all -- there the
+    # whole form is the start_vars, which is what this page has always done.
+    collection_tool = not wanted and bool(initial_start_vars.get("tool_used"))
+    if not wanted and not collection_tool:
         # The progress page is the answer to a form, and there is no form to
         # answer: rendering it anyway leaves the page to submit an empty form
         # and fail somewhere else.
