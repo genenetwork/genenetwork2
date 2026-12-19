@@ -76,6 +76,8 @@ def get_trait_db_obs(self, trait_db_list):
 
     self.trait_list = []
     for trait in trait_db_list:
+        if not trait.strip():
+            continue        # a trailing comma in the form, not a trait
         data, _separator, hmac_string = trait.rpartition(':')
         data = data.strip()
         assert hmac_string == hmac.hmac_creation(data), "Data tampering?"
