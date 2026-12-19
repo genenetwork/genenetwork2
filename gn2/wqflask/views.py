@@ -1586,6 +1586,16 @@ def loading_page():
     return rendered_template
 
 
+# The inputs RunMapping reads straight out of start_vars; a KeyError on one of
+# these means the form did not carry it (the trait page's JavaScript fills
+# sample_vals from the sample selection).  A KeyError on anything else is a
+# server-side bug.
+MAPPING_REQUIRED_INPUTS = ('trait_id', 'dataset', 'group', 'species', 'method',
+                           'sample_vals', 'vals_hash', 'transform', 'selected_chr',
+                           'mapping_scale', 'num_perm', 'manhattan_plot',
+                           'control_marker', 'do_control', 'genofile', 'pair_scan')
+
+
 @app.route("/run_mapping", methods=['POST'], endpoint='run_mapping_post')  # POST-only
 @app.route("/run_mapping/<path:hash_of_inputs>", methods=['GET'], endpoint='run_mapping_get')
 def mapping_results_page(hash_of_inputs=None):
@@ -1709,13 +1719,62 @@ def mapping_results_page(hash_of_inputs=None):
                                            temp_uuid, run_id=RUN_ID)
             Redis.set(key, pickle.dumps(template_vars), ex=7*24*60*60)
     except RQTLError as error:
-        return render_template("rqtl_error.html",
-                               error=error.message,
-                               status_code=error.status_code,
-                               log=error.log)
+        return error_response(error.message, error.status_code, error.log)
+    except KeyError as kerr:
+        # A KeyError only means "the form is incomplete" when the missing key is
+        # one of the inputs the mapping needs; a KeyError for anything else is
+        # this server's own bug (it used to be reported as a 400 "missing input
+        # 'results'", which sent people looking at their browser).
+        missing = kerr.args[0] if kerr.args else None
+        if missing in MAPPING_REQUIRED_INPUTS:
+            app.logger.exception("Mapping request is missing an input.")
+            return error_response(
+                (f"This mapping request is missing the input {missing}. Reload "
+                 "the trait page and start the mapping again; if it keeps "
+                 "happening, this page is not sending its sample selection."),
+                400)
+        app.logger.exception("Mapping failed on a missing key of its own.")
+        return error_response(
+            (f"The mapping failed on this server: it looked for {missing} and "
+             "there was none. That is a bug here, not in your request; the log "
+             "has the traceback."),
+            500)
+    except ValueError as verr:
+        # A parameter the run cannot use -- e.g. selected_chr that is not one of
+        # the numbers the form offers.  That is a bad request, not a crash.
+        app.logger.exception("Mapping request has an unusable parameter.")
+        return error_response(
+            ("This mapping request has a parameter the server cannot use: "
+             f"{verr}. Reload the trait page and try again."),
+            400)
+    except (FileNotFoundError, PermissionError) as filerr:
+        # The tool or the data this mapping needs is not on this server.
+        app.logger.exception("Mapping needs something this server lacks.")
+        return error_response(
+            (f"This server cannot run this mapping: {filerr}. The mapping needs "
+             "a program or the group's genotype data that this deployment does "
+             "not have -- a server-side gap, not a problem with the trait."),
+            503)
+    except requests.HTTPError as httperr:
+        app.logger.exception("Mapping service answered an error.")
+        return error_response(
+            (f"The mapping service answered an error: {httperr}. That is the "
+             "GeneNetwork3 API this page calls, not the mapping itself."),
+            503)
+    except Exception as excerr:  # noqa: BLE001 - last resort, see below
+        # Anything else still gets the reason on the page.  The generic handler
+        # used to answer "This error is not what we wanted to see" with no hint
+        # at all, and a mapping failure with no explanation is the thing this
+        # whole block exists to prevent.
+        app.logger.exception("Mapping failed.")
+        return error_response(
+            (f"The mapping failed with {type(excerr).__name__}: {excerr}. The "
+             "server log has the traceback; please report it if it persists."),
+            500)
     if template_vars.no_results:
         raise NoMappingResultsError(
-            start_vars["trait_id"], start_vars["dataset"], start_vars["method"])
+            start_vars["trait_id"], start_vars["dataset"], start_vars["method"],
+            detail=getattr(template_vars, "results_detail", None))
 
     if not template_vars.pair_scan:
         template_vars.js_data = json.dumps(template_vars.js_data,
