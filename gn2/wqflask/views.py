@@ -1480,12 +1480,41 @@ def loading_page():
     if (run_id):
         streaming_enabled = True
     n_samples = 0  # ZS: So it can be displayed on loading page
-    if 'wanted_inputs' in initial_start_vars:
-        wanted = initial_start_vars['wanted_inputs'].split(",")
+    wanted = [name for name in
+              (initial_start_vars.get('wanted_inputs') or "").split(",")
+              if name]
+    if not wanted:
+        # The progress page is the answer to a form, and there is no form to
+        # answer: rendering it anyway leaves the page to submit an empty form
+        # and fail somewhere else.
+        app.logger.error("Loading page reached without a computation form.")
+        return error_response(
+            ("This page shows the progress of a computation and needs the form "
+             "that started it. Go back to the page you started it from and try "
+             "again."),
+            400)
+    if wanted:
         start_vars = {}
         for key, value in list(initial_start_vars.items()):
             if key in wanted:
                 start_vars[key] = value
+
+        # This page reports the progress of a *mapping*, so it can only run
+        # when the mapping form came with it.  Reaching create_dataset() with a
+        # missing key answered 500 with the generic "This error is not what we
+        # wanted to see" page; an empty or stale form is a bad request, not a
+        # crash, and it says so.
+        missing = [name for name in ('dataset', 'trait_id', 'sample_vals')
+                   if not start_vars.get(name)]
+        if missing:
+            app.logger.error("Loading page without a mapping form: %s missing",
+                             ", ".join(missing))
+            return error_response(
+                ("This page shows the progress of a mapping, and the request "
+                 "that reached it is not one: it has no "
+                 f"{', '.join(missing)}. Go back to the trait page and start "
+                 "the mapping again."),
+                400)
 
         if 'group' in start_vars:
             dataset = create_dataset(
@@ -1498,7 +1527,14 @@ def loading_page():
         else:
             samples = dataset.group.samplelist
 
-        sample_vals_dict = json.loads(start_vars['sample_vals'])
+        try:
+            sample_vals_dict = json.loads(start_vars['sample_vals'])
+        except ValueError:
+            return error_response(
+                ("This mapping request's sample values are not readable "
+                 f"({start_vars['sample_vals'][:80]!r}). Go back to the trait "
+                 "page and start the mapping again."),
+                400)
         sample_vals_dict = {k: sample_vals_dict[k] for k in samples if k in sample_vals_dict}
 
         if 'n_samples' in start_vars:
@@ -1530,7 +1566,16 @@ def loading_page():
             start_vars['vals_diff'] = get_diff_of_vals(sample_vals_dict, str(
                 start_vars['trait_id'] + ":" + str(start_vars['dataset'])), samples)
 
-        start_vars['wanted_inputs'] = initial_start_vars['wanted_inputs']
+        start_vars['wanted_inputs'] = ",".join(wanted)
+        # The template reads these directly ({% if start_vars.maf != "" %} and
+        # friends); a form that omitted one of them raised
+        # "'dict object' has no attribute 'covariates'" inside render_template,
+        # which is a 500 with a stack trace in it.  Fill the gaps instead.
+        for optional in ("transform", "covariates", "maf", "genofile",
+                         "control_marker", "do_control", "use_loco",
+                         "num_perm", "num_bootstrap", "mapping_scale",
+                         "form_url", "tool_used"):
+            start_vars.setdefault(optional, "")
 
         start_vars_container['start_vars'] = start_vars
     else:
