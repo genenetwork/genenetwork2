@@ -17,6 +17,7 @@ from partial_correlations_tests import check_all_partial_correlations
 from correlation_tests import check_correlations, check_correlations_correctness
 from search_tests import check_search
 from page_tests import check_page_assets
+from ajax_error_tests import check_ajax_errors
 
 # Imports for integration tests
 from unittest import TestSuite, TextTestRunner, TestLoader
@@ -62,6 +63,7 @@ def run_all(args_obj, parser):
     check_all_partial_correlations(args_obj, parser)
     check_search(args_obj, parser)
     check_page_assets(args_obj, parser)
+    check_ajax_errors(args_obj, parser)
     # TODO: Add other functions as they are created.
 
 
@@ -180,6 +182,15 @@ parser.add_argument(
     const=check_correlations_correctness,
     default=print_help,
     help="Check that the correlation results are correct"
+)
+
+parser.add_argument(
+    "--ajax-errors",
+    dest="accumulate",
+    action="store_const",
+    const=check_ajax_errors,
+    default=print_help,
+    help="Check that ajax failures carry the server's message, not just the status phrase"
 )
 
 parser.add_argument(
