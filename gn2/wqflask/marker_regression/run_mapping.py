@@ -49,6 +49,26 @@ GENO_DB_CHECK_BATCH = 1000   # marker names per genotype-DB presence query
 # exactly one marker in its genotype file that never reached the database.
 GENO_DB_MISSING_TOLERANCE_PERCENT = 20
 
+def describe_output(output_files):
+    """Say what the mapping tool left on disk, for the "no results" page."""
+    if not output_files:
+        return None
+    name = str(output_files)
+    if not name.endswith(".json"):
+        name = name + ".json"
+    path = name if os.path.isabs(name) else os.path.join(
+        webqtlConfig.TEMPDIR, "gn2", name)
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        return f"The mapping tool's output file {path} was not written."
+    if size == 0:
+        return (f"The mapping tool's output file {path} is empty, so it did not "
+                "compute a mapping for this trait.")
+    return (f"The mapping tool wrote {path} ({size} bytes) but nothing in it "
+            "could be read as a mapping result.")
+
+
 class RunMapping:
 
     def __init__(self, start_vars, temp_uuid, run_id=None):
@@ -338,8 +358,10 @@ class RunMapping:
             #results = self.run_plink()
 
         self.no_results = False
+        self.results_detail = None
         if len(results) == 0:
             self.no_results = True
+            self.results_detail = describe_output(self.output_files)
         else:
             if self.pair_scan == True:
                 self.figure_data = results[0]
