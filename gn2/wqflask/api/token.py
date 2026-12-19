@@ -6,62 +6,23 @@ the same one gn-auth issues for the web UI, sent as
 
     Authorization: Bearer <token>
 
-No token, an expired token or a token this server cannot verify all get the
-same 401 with an explanation -- an API client should be able to read the error
-and know what to do next, not guess.
+No token, an expired token or a token that cannot be verified all get the same
+401 with an explanation -- an API client should be able to read the error and
+know what to do next, not guess.
 
-Tokens are verified against the auth server's public JWKS
-(AUTH_SERVER_URL + "auth/public-jwks", the same source genenetwork2 uses for
-browser sessions).  The keys are cached in-process for an hour so a burst of
-API calls does not fetch them per request.
+The token itself is checked by gn2/wqflask/oauth2/client.py, which is also what
+the browser session uses: one idea of what a GeneNetwork token is (RS256, signed
+by the auth server, claims validated against the auth server's public JWKS, with
+one shared cache of those keys).  This module only turns "no token" and "bad
+token" into the API's error shape.
 
 Setting API_REQUIRES_GN_TOKEN to False turns the requirement off, for a
 deployment that cannot reach an auth server at all.
 """
-import time
-from urllib.parse import urljoin
-
-import requests
-from authlib.jose import JsonWebKey, JsonWebToken
-from authlib.jose.errors import BadSignatureError, JoseError
 from flask import current_app, jsonify, request
 
-#: One hour, in seconds.
-JWKS_CACHE_SECONDS = 3600
-
-_JWKS_CACHE = {"fetched_at": 0.0, "keys": None, "source": None}
-
-
-def _auth_server() -> str:
-    return current_app.config["AUTH_SERVER_URL"]
-
-
-def _jwks():
-    """Return the auth server's public keys, cached for an hour."""
-    now = time.time()
-    source = _auth_server()
-    cached = _JWKS_CACHE
-    if (cached["keys"] and cached["source"] == source
-            and (now - cached["fetched_at"]) < JWKS_CACHE_SECONDS):
-        return cached["keys"]
-
-    uri = urljoin(source, "auth/public-jwks")
-    response = requests.get(uri, timeout=10)
-    response.raise_for_status()
-    keys = [JsonWebKey.import_key(key) for key in response.json()["jwks"]]
-    _JWKS_CACHE.update({"fetched_at": now, "keys": keys, "source": source})
-    return keys
-
-
-def _decode(token: str):
-    """Decode and verify TOKEN, or raise."""
-    jwt = JsonWebToken(["RS256"])
-    for key in _jwks():
-        try:
-            return jwt.decode(token, key)
-        except BadSignatureError:
-            continue
-    raise JoseError("no key from the auth server verifies this token")
+from gn2.wqflask.external_errors import ExternalRequestError
+from gn2.wqflask.oauth2.client import authserver_uri, verify_access_token
 
 
 def token_required_error(detail: str, status: int = 401):
@@ -74,7 +35,7 @@ def token_required_error(detail: str, status: int = 401):
             "meta": {
                 "how": ("Send your token as 'Authorization: Bearer <token>'. "
                         "Tokens are issued by the GeneNetwork auth server at "
-                        + _auth_server() + " (gn-auth)."),
+                        + authserver_uri() + " (gn-auth)."),
                 "docs": "/api/v_pre1/",
             },
         }]}), status
@@ -93,15 +54,18 @@ def require_gn_token():
     if not header or scheme.lower() != "bearer" or not token.strip():
         return token_required_error(
             "This endpoint needs a GeneNetwork token and none was sent.")
+
     try:
-        _decode(token.strip())
-    except JoseError:
-        return token_required_error(
-            "The GeneNetwork token sent could not be verified: it is malformed,"
-            " signed by another key, or expired.  Fetch a fresh one from "
-            + _auth_server() + ".")
-    except requests.RequestException:
+        verification = verify_access_token(token.strip())
+    except ExternalRequestError:
         return token_required_error(
             "This server cannot reach the GeneNetwork auth server to check the"
             " token right now; try again shortly.", status=503)
+
+    reason = verification.either(lambda why: why, lambda _claims: "")
+    if reason:
+        return token_required_error(
+            "The GeneNetwork token sent could not be verified "
+            f"({reason}): it is malformed, signed by another key, or expired.  "
+            "Fetch a fresh one from " + authserver_uri() + ".")
     return None
