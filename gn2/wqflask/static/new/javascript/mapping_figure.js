@@ -1032,7 +1032,14 @@ window.MappingFigure = (function () {
                 state.trackData[key] = resp || {};
                 state.trackLoading[key] = false;
                 render(containerId, data);
-            }).fail(function () {
+            }).fail(function (xhr) {
+                /* The track just does not appear otherwise, and nobody can tell
+                   a missing gene track from a failing endpoint. */
+                if (xhr && xhr.status !== 0) {
+                    console.warn("map track data:", (typeof gn2AjaxErrorMessage === "function")
+                        ? gn2AjaxErrorMessage(xhr)
+                        : (xhr.status + " " + xhr.statusText));
+                }
                 state.trackData[key] = null;   // allow a later retry
                 state.trackLoading[key] = false;
             });

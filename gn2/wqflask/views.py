@@ -125,6 +125,125 @@ logger = logging.getLogger(__name__)
 Redis = get_redis_conn()
 
 
+ERROR_GIF_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "static", "gif", "error")
+
+
+def error_animation(key):
+    """One of the error gifs, stable for KEY (a cookie, so a refresh shows the
+    same picture).  os.listdir("./gn2/wqflask/static/gif/error") assumed the
+    worker's working directory was the source tree, which in a container it is
+    not -- the "nice error page" itself raised there."""
+    try:
+        gifs = sorted(name for name in os.listdir(ERROR_GIF_DIR)
+                      if name.endswith(".gif"))
+    except OSError:
+        gifs = []
+    if not gifs:
+        return None
+    chosen = request.cookies.get(key)
+    if chosen in gifs:
+        return chosen
+    return random.choice(gifs)
+
+
+def render_error_page(message, status_code=500, stack=None):
+    """The regular GeneNetwork error page (gif, "report this" wording)."""
+    animation = error_animation(message[:32])
+    resp = make_response(render_template(
+        "error.html", message=message, stack=stack or [],
+        error_image=animation,
+        version=current_app.config.get("GN_VERSION")))
+    try:
+        resp.status_code = status_code
+    except (AttributeError, ValueError):
+        resp.status_code = 500
+    if animation:
+        resp.set_cookie(message[:32], animation)
+    return resp
+
+
+def is_data_request():
+    """True when the caller asked for data rather than a page.
+
+    The loading page submits the mapping form with $.ajax and its error handler
+    can only show the status phrase ("INTERNAL SERVER ERROR") if the answer is
+    an HTML page it did not ask for -- so an ajax caller gets JSON carrying the
+    same message instead.
+    """
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return True
+    accept = request.accept_mimetypes
+    return accept.best == "application/json" and accept["application/json"] >= accept["text/html"]
+
+
+def error_page_url(message, status_code=500):
+    """Park an error message and return the URL that renders it as a page.
+
+    An ajax caller cannot display a page, but the person behind it should still
+    end up on the regular GeneNetwork error page: the page that made the call
+    follows `error_url` and the browser lands on it.
+    """
+    error_id = uuid.uuid4().hex
+    Redis.set(f"mapping_error:{error_id}",
+              json.dumps({"message": message, "status": status_code}),
+              ex=60 * 60 * 24)
+    return url_for("mapping_error_page", error_id=error_id)
+
+
+@app.route("/mapping_error/<error_id>")
+def mapping_error_page(error_id):
+    """The regular error page for a failure that happened in an ajax call."""
+    stored = Redis.get(f"mapping_error:{error_id}")
+    if not stored:
+        return render_error_page(
+            ("This error notice has expired or was already shown. Go back and "
+             "try again; if it keeps happening, the server log has the "
+             "details."), 500)
+    Redis.delete(f"mapping_error:{error_id}")
+    try:
+        payload = json.loads(stored)
+    except ValueError:
+        return render_error_page(str(stored), 500)
+    return render_error_page(payload.get("message", ""),
+                             int(payload.get("status", 500)))
+
+
+def error_response(message, status_code=500, log=None, stack=None):
+    """Answer an error in the form the caller can actually use.
+
+    A page gets the regular GN2 error page; an ajax caller gets the same words
+    as JSON *and* the URL of that page, so it can show it rather than paraphrase
+    it.  (A status phrase is all an ajax caller had before, and all it could show
+    was "INTERNAL SERVER ERROR".)
+    """
+    if is_data_request():
+        payload = {"error": message, "status": status_code,
+                   "error_url": error_page_url(message, status_code)}
+        if log:
+            payload["log"] = log
+        return jsonify(payload), status_code
+    return render_error_page(message, status_code, stack=stack)
+
+
+@app.errorhandler(NoMappingResultsError)
+def handle_no_mapping_results(e):
+    """A mapping that ran but produced nothing is not a stack trace.
+
+    The tool it called (gemma-wrapper, qtlreaper, R/qtl) normally says why on
+    its own output, which goes to the log; the page says what was attempted and
+    where to look."""
+    app.logger.error("No mapping results: %s", e.message)
+    detail = getattr(e, "detail", None)
+    return error_response(
+        (f"{e.message} {detail or ''} The {e.mapping_method} mapping tool on "
+         "this server finished without producing any results. That is usually "
+         "something missing on the server (a program the tool runs, or the "
+         "group's genotype data) or the tool refusing this trait's data; the "
+         "server log has the tool's own output."),
+        500)
+
+
 @app.errorhandler(Exception)
 def handle_generic_exceptions(e):
     err_msg = str(e)
@@ -136,26 +255,21 @@ def handle_generic_exceptions(e):
         werkzeug.exceptions.NotFound: (f"404: Not Found: {request.url}"),
         werkzeug.exceptions.BadRequest: (f"400: Bad Request: {request.url}"),
         werkzeug.exceptions.RequestTimeout: (f"408: Request Timeout: {request.url}")}
+    if is_data_request():
+        # An ajax caller cannot show a page; give it the words and the address
+        # of the page that renders them.
+        status_code = getattr(exc_type, "code", 500)
+        message = err_msg or exc_type.__name__
+        return jsonify({"error": message, "status": status_code,
+                        "error_url": error_page_url(message, status_code)}), status_code
     # Default to the lengthy stack trace!
     app.logger.error(_message_templates.get(exc_type,
                                             formatted_lines))
-    # Handle random animations
-    # Use a cookie to have one animation on refresh
-    animation = request.cookies.get(err_msg[:32])
-    if not animation:
-        animation = random.choice([fn for fn in os.listdir(
-            "./gn2/wqflask/static/gif/error") if fn.endswith(".gif")])
-
-    resp = make_response(render_template("error.html", message=err_msg,
-                                         stack={formatted_lines},
-                                         error_image=animation,
-                                         version=current_app.config.get("GN_VERSION")))
     try:
-        resp.status_code = exc_type.code
+        status_code = exc_type.code
     except AttributeError:
-        resp.status_code = 500
-    resp.set_cookie(err_msg[:32], animation)
-    return resp
+        status_code = 500
+    return render_error_page(err_msg, status_code, stack=[formatted_lines])
 
 
 @app.route("/authentication_needed")

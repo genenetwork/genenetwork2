@@ -89,12 +89,16 @@ do_ajax_post = function(url, form_data) {
     data: form_data,
     error: (function(_this) {
       return function(xhr, ajaxOptions, thrownError) {
-        alert("Sorry, an error occurred");
+        /* "Sorry, an error occurred" told the person nothing, and then the
+           page was replaced by "We got an error.": say what the server said. */
+        var reason = (typeof gn2AjaxErrorMessage === "function")
+            ? gn2AjaxErrorMessage(xhr) : (xhr.statusText || "Unknown error");
+        alert("The request failed: " + reason);
         console.log(xhr);
         clearInterval(_this.my_timer);
         $('#progress_bar_container').modal('hide');
         $('#static_progress_bar_container').modal('hide');
-        return $("body").html("We got an error.");
+        return $("body").html($("<p>").text("The request failed: " + reason));
       };
     })(this),
     success: (function(_this) {

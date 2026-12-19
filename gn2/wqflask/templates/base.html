@@ -484,6 +484,10 @@
                      }
                  })
         </script>
+        <!-- One place that turns a failed ajax call into its message;
+             loading.html, the mapping pages and the trait page all use it. -->
+        <script src="{{ url_for('static', filename='new/javascript/ajax_error.js') }}"
+                type="text/javascript"></script>
         <script src="{{ url_for('js', filename='jquery-cookie/jquery.cookie.js') }}"
                 type="text/javascript"></script>
         <script language="javascript"
