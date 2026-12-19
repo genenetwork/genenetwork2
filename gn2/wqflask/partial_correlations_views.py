@@ -224,6 +224,29 @@ def response_error_message(response):
         response.status_code,
         "General API server error!!")
 
+def job_failure_message(result, response_status=None):
+    """What the computation service said went wrong, not just that it did.
+
+    The polling page used to answer "We messed up, and the computation failed
+    due to a system error" and print a command ID, throwing away the
+    "error_type" and "message" the job had reported -- so a NumPy
+    "SVD did not converge" looked like an unexplained system error.
+    """
+    error_type = str(result.get("error_type") or "").strip()
+    message = str(result.get("message") or "").strip()
+    if not message:
+        if response_status is not None:
+            return (f"The computation service answered {response_status} and "
+                    "did not say why.")
+        return "The computation service did not say why it failed."
+    headline = message.splitlines()[-1].strip()
+    if error_type:
+        headline = f"{error_type}: {headline}"
+    if message != headline:
+        return f"{headline}\n\n{message}"
+    return headline
+
+
 def render_error(error_message, command_id = None):
     return render_template(
         "partial_correlations/pcorrs_error.html",
@@ -345,8 +368,17 @@ def process_pcorrs_command_output(result):
 
 @app.route("/partial_correlations/<command_id>", methods=["GET"])
 def poll_partial_correlation_results(command_id):
-    response = requests.get(
-        url=urljoin(GN_SERVER_URL, f"async_commands/state/{command_id}"))
+    try:
+        response = requests.get(
+            url=urljoin(GN_SERVER_URL, f"async_commands/state/{command_id}"),
+            timeout=60)
+    except requests.RequestException as err:
+        logger.exception("Could not reach the computation service")
+        return render_error(
+            (f"This server could not reach the computation service that runs "
+             f"partial correlations ({err}), so the result of command "
+             f"{command_id} cannot be read."),
+            command_id)
 
     if response.status_code == 200:
         data = response.json()
@@ -358,15 +390,11 @@ def poll_partial_correlation_results(command_id):
             result = json.loads(raw_result)
         if result["status"].lower() in ("error", "exception"):
             return render_error(
-                "We messed up, and the computation failed due to a system "
-                "error.",
-                command_id)
+                job_failure_message(result), command_id)
         if data["status"] == "success":
             return process_pcorrs_command_output(json.loads(data["result"]))
         return render_template(
             "partial_correlations/pcorrs_poll_results.html",
             command_id = command_id)
     return render_error(
-        "We messed up, and the computation failed due to a system "
-        "error.",
-        command_id)
+        job_failure_message({}, response.status_code), command_id)
