@@ -1129,7 +1129,7 @@ def show_trait_page():
                 "To view a trait, we need to know the dataset in which it "
                 "exists. The dataset was not provided.",
                 "alert alert-danger")
-        if not bool(trait):
+        if not bool(trait_id):
             flash(
                 "No trait, for which to display information on, was provided.",
                 "alert alert-danger")
