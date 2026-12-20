@@ -6,7 +6,6 @@
  
 </style>
 
-<link rel="stylesheet" type="text/css" href="{{ url_for('css', filename='xterm/xterm.min.css') }}" />
 <div class="container-fluid" style="height:100vh">
     <div class="row">
 	<div class="col-sm-5">
@@ -26,7 +25,7 @@
 <!-- open terminal with htmx later  -->
         
     
-    <script src="{{ url_for('js', filename='xterm/xterm.min.js') }}" type="text/javascript"></script>
+<script src="{{ url_for('static', filename='new/javascript/terminal_shim.js') }}" type="text/javascript"></script>
 	<script>
 	  let RUNNING = true;
 	  let RUN_ID  = "output";
@@ -42,7 +41,7 @@
               while (s.length < L) s += randomchar();
               return s}
 	  async function compute(computeBtn,term){
-	    //term.clear()  //clear the xterm working area
+	    //term.clear()  //clear the log area
 	    RUN_ID = randomstring(12)
 	    const request =  new Request(`/rqtl2/compute?id=${RUN_ID}`, {
 		 method: "GET"
