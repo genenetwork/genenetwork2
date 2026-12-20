@@ -1,9 +1,14 @@
-import string
 import os
+import shlex
+import string
+import logging
+import subprocess
 
 from gn2.base.webqtlConfig import TMPDIR
 from gn2.utility import webqtlUtil
 from gn2.utility.tools import flat_files, PLINK_COMMAND
+
+logger = logging.getLogger(__name__)
 
 
 def run_plink(this_trait, dataset, species, vals, maf):
@@ -11,9 +16,24 @@ def run_plink(this_trait, dataset, species, vals, maf):
         f"{dataset.group.name}_{this_trait.name}_")
     gen_pheno_txt_file(dataset, vals)
 
-    plink_command = f"{PLINK_COMMAND}  --noweb --bfile {flat_files('mapping')}/{dataset.group.name} --no-pheno --no-fid --no-parents --no-sex --maf {maf} --out { TMPDIR}{plink_output_filename} --assoc "
+    plink_command = [
+        PLINK_COMMAND,
+        "--noweb",
+        "--bfile",
+        f"{flat_files('mapping')}/{dataset.group.name}",
+        "--no-pheno",
+        "--no-fid",
+        "--no-parents",
+        "--no-sex",
+        "--maf",
+        maf,
+        "--out",
+        f"{TMPDIR}{plink_output_filename}",
+        "--assoc"
+    ]
 
-    os.system(plink_command)
+    logger.info("Running plink: (%s)", shlex.join(plink_command))
+    result = subprocess.run(plink_command, check=True)
 
     count, p_values = parse_plink_output(plink_output_filename, species)
 
