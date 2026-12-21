@@ -289,7 +289,7 @@ GENENETWORK_FILES = get_setting('GENENETWORK_FILES')
 # containers embed GN3 behind nginx and set this to the relative /api3, so the
 # dropdown is same-origin.  Production leaves it at GN_SERVER_URL, which there
 # is https://genenetwork.org/api3/ -- same origin as the UI by construction.
-GN_MENU_URL = get_setting('GN_MENU_URL') or get_setting('GN_SERVER_URL')
+GN_MENU_URL = get_setting('GN_MENU_URL', get_setting('GN_SERVER_URL'))
 
 JS_GUIX_PATH = get_setting('JS_GUIX_PATH')
 assert_dir(JS_GUIX_PATH)
