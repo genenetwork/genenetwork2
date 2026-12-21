@@ -82,7 +82,7 @@ def check_pc_against_specific_traits_pearsons(baseurl):
     doc = etree.HTML(result.text)
     table_rows = doc.xpath("//table[@id='part-corr-results-publish']/tbody/tr")
     assert len(table_rows) == 2, (
-        f"Expected exactly 2 rows of results. Got {len(row)}")
+        f"Expected exactly 2 rows of results. Got {len(table_rows)}")
 
     rtraits = traits[3:]
     rtraits_names = tuple(trait["trait_id"] for trait in rtraits)
@@ -157,7 +157,7 @@ def check_pc_against_entire_dataset_pearsons(baseurl):
     doc = etree.HTML(result.text)
     table_rows = doc.xpath("//table[@id='part-corr-results-publish']/tbody/tr")
     assert len(table_rows) >= 5, (
-        f"Expected at least 5 rows of results. Got {len(row)}")
+        f"Expected at least 5 rows of results. Got {len(table_rows)}")
     print("OK")
 
 
