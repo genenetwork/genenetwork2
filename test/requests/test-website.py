@@ -15,6 +15,9 @@ from link_checker import check_packaged_js_files
 from main_web_functionality import check_main_web_functionality
 from partial_correlations_tests import check_all_partial_correlations
 from correlation_tests import check_correlations, check_correlations_correctness
+from search_tests import check_search
+from page_tests import check_page_assets
+from ajax_error_tests import check_ajax_errors
 
 # Imports for integration tests
 from unittest import TestSuite, TextTestRunner, TestLoader
@@ -58,6 +61,9 @@ def run_all(args_obj, parser):
     # check_correlations_correctness(args_obj, parser)
     check_user_features(args_obj, parser)
     check_all_partial_correlations(args_obj, parser)
+    check_search(args_obj, parser)
+    check_page_assets(args_obj, parser)
+    check_ajax_errors(args_obj, parser)
     # TODO: Add other functions as they are created.
 
 
@@ -111,6 +117,24 @@ parser.add_argument(
 )
 
 parser.add_argument(
+    "--assets",
+    dest="accumulate",
+    action="store_const",
+    const=check_page_assets,
+    default=print_help,
+    help="Checks that the home page's static assets load without redirects.",
+)
+
+parser.add_argument(
+    "--search",
+    dest="accumulate",
+    action="store_const",
+    const=check_search,
+    default=print_help,
+    help="Checks that the search results page renders (no sample list crash).",
+)
+
+parser.add_argument(
     "-l",
     "--link-checker",
     dest="accumulate",
@@ -158,6 +182,15 @@ parser.add_argument(
     const=check_correlations_correctness,
     default=print_help,
     help="Check that the correlation results are correct"
+)
+
+parser.add_argument(
+    "--ajax-errors",
+    dest="accumulate",
+    action="store_const",
+    const=check_ajax_errors,
+    default=print_help,
+    help="Check that ajax failures carry the server's message, not just the status phrase"
 )
 
 parser.add_argument(

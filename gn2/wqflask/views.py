@@ -95,6 +95,7 @@ from gn2.utility.tools import USE_REDIS
 from gn2.utility.tools import REDIS_URL
 from gn2.utility.tools import GN_GUILE_SERVER_URL
 from gn2.utility.tools import GN_SERVER_URL
+from gn2.utility.tools import GN_MENU_URL
 from gn2.utility.tools import GN3_LOCAL_URL
 from gn2.utility.tools import JS_TWITTER_POST_FETCHER_PATH
 from gn2.utility.tools import JS_GUIX_PATH
@@ -124,6 +125,125 @@ logger = logging.getLogger(__name__)
 Redis = get_redis_conn()
 
 
+ERROR_GIF_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                             "static", "gif", "error")
+
+
+def error_animation(key):
+    """One of the error gifs, stable for KEY (a cookie, so a refresh shows the
+    same picture).  os.listdir("./gn2/wqflask/static/gif/error") assumed the
+    worker's working directory was the source tree, which in a container it is
+    not -- the "nice error page" itself raised there."""
+    try:
+        gifs = sorted(name for name in os.listdir(ERROR_GIF_DIR)
+                      if name.endswith(".gif"))
+    except OSError:
+        gifs = []
+    if not gifs:
+        return None
+    chosen = request.cookies.get(key)
+    if chosen in gifs:
+        return chosen
+    return random.choice(gifs)
+
+
+def render_error_page(message, status_code=500, stack=None):
+    """The regular GeneNetwork error page (gif, "report this" wording)."""
+    animation = error_animation(message[:32])
+    resp = make_response(render_template(
+        "error.html", message=message, stack=stack or [],
+        error_image=animation,
+        version=current_app.config.get("GN_VERSION")))
+    try:
+        resp.status_code = status_code
+    except (AttributeError, ValueError):
+        resp.status_code = 500
+    if animation:
+        resp.set_cookie(message[:32], animation)
+    return resp
+
+
+def is_data_request():
+    """True when the caller asked for data rather than a page.
+
+    The loading page submits the mapping form with $.ajax and its error handler
+    can only show the status phrase ("INTERNAL SERVER ERROR") if the answer is
+    an HTML page it did not ask for -- so an ajax caller gets JSON carrying the
+    same message instead.
+    """
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return True
+    accept = request.accept_mimetypes
+    return accept.best == "application/json" and accept["application/json"] >= accept["text/html"]
+
+
+def error_page_url(message, status_code=500):
+    """Park an error message and return the URL that renders it as a page.
+
+    An ajax caller cannot display a page, but the person behind it should still
+    end up on the regular GeneNetwork error page: the page that made the call
+    follows `error_url` and the browser lands on it.
+    """
+    error_id = uuid.uuid4().hex
+    Redis.set(f"mapping_error:{error_id}",
+              json.dumps({"message": message, "status": status_code}),
+              ex=60 * 60 * 24)
+    return url_for("mapping_error_page", error_id=error_id)
+
+
+@app.route("/mapping_error/<error_id>")
+def mapping_error_page(error_id):
+    """The regular error page for a failure that happened in an ajax call."""
+    stored = Redis.get(f"mapping_error:{error_id}")
+    if not stored:
+        return render_error_page(
+            ("This error notice has expired or was already shown. Go back and "
+             "try again; if it keeps happening, the server log has the "
+             "details."), 500)
+    Redis.delete(f"mapping_error:{error_id}")
+    try:
+        payload = json.loads(stored)
+    except ValueError:
+        return render_error_page(str(stored), 500)
+    return render_error_page(payload.get("message", ""),
+                             int(payload.get("status", 500)))
+
+
+def error_response(message, status_code=500, log=None, stack=None):
+    """Answer an error in the form the caller can actually use.
+
+    A page gets the regular GN2 error page; an ajax caller gets the same words
+    as JSON *and* the URL of that page, so it can show it rather than paraphrase
+    it.  (A status phrase is all an ajax caller had before, and all it could show
+    was "INTERNAL SERVER ERROR".)
+    """
+    if is_data_request():
+        payload = {"error": message, "status": status_code,
+                   "error_url": error_page_url(message, status_code)}
+        if log:
+            payload["log"] = log
+        return jsonify(payload), status_code
+    return render_error_page(message, status_code, stack=stack)
+
+
+@app.errorhandler(NoMappingResultsError)
+def handle_no_mapping_results(e):
+    """A mapping that ran but produced nothing is not a stack trace.
+
+    The tool it called (gemma-wrapper, qtlreaper, R/qtl) normally says why on
+    its own output, which goes to the log; the page says what was attempted and
+    where to look."""
+    app.logger.error("No mapping results: %s", e.message)
+    detail = getattr(e, "detail", None)
+    return error_response(
+        (f"{e.message} {detail or ''} The {e.mapping_method} mapping tool on "
+         "this server finished without producing any results. That is usually "
+         "something missing on the server (a program the tool runs, or the "
+         "group's genotype data) or the tool refusing this trait's data; the "
+         "server log has the tool's own output."),
+        500)
+
+
 @app.errorhandler(Exception)
 def handle_generic_exceptions(e):
     err_msg = str(e)
@@ -135,26 +255,21 @@ def handle_generic_exceptions(e):
         werkzeug.exceptions.NotFound: (f"404: Not Found: {request.url}"),
         werkzeug.exceptions.BadRequest: (f"400: Bad Request: {request.url}"),
         werkzeug.exceptions.RequestTimeout: (f"408: Request Timeout: {request.url}")}
+    if is_data_request():
+        # An ajax caller cannot show a page; give it the words and the address
+        # of the page that renders them.
+        status_code = getattr(exc_type, "code", 500)
+        message = err_msg or exc_type.__name__
+        return jsonify({"error": message, "status": status_code,
+                        "error_url": error_page_url(message, status_code)}), status_code
     # Default to the lengthy stack trace!
     app.logger.error(_message_templates.get(exc_type,
                                             formatted_lines))
-    # Handle random animations
-    # Use a cookie to have one animation on refresh
-    animation = request.cookies.get(err_msg[:32])
-    if not animation:
-        animation = random.choice([fn for fn in os.listdir(
-            "./gn2/wqflask/static/gif/error") if fn.endswith(".gif")])
-
-    resp = make_response(render_template("error.html", message=err_msg,
-                                         stack={formatted_lines},
-                                         error_image=animation,
-                                         version=current_app.config.get("GN_VERSION")))
     try:
-        resp.status_code = exc_type.code
+        status_code = exc_type.code
     except AttributeError:
-        resp.status_code = 500
-    resp.set_cookie(err_msg[:32], animation)
-    return resp
+        status_code = 500
+    return render_error_page(err_msg, status_code, stack=[formatted_lines])
 
 
 @app.route("/authentication_needed")
@@ -191,7 +306,7 @@ def index_page():
     def __render__(colls):
         return render_template("index_page.html",
                                version=current_app.config.get("GN_VERSION"),
-                               gn_server_url=GN_SERVER_URL,
+                               gn_server_url=GN_MENU_URL,
                                anon_collections=(
                                    colls if user_logged_in() else []),
                                anon_id=anon_id)
@@ -260,8 +375,12 @@ def search_page():
 
     if valid_search:
         return render_template("search_result_page.html", **result)
-    else:
-        return render_template("search_error.html")
+    if result.get('search_error'):
+        # The backend failed, not the query: 503 so a monitor (and a person)
+        # can tell this apart from "your search terms were wrong".
+        return render_template("search_error.html",
+                               search_error=result['search_error']), 503
+    return render_template("search_error.html")
 
 
 def is_valid_gnqna_user(session_info, request) -> bool:
@@ -331,6 +450,15 @@ def gsearchact():
                 "the terms to search for to be provided. One of these, or both "
                 "were not provided. Please try your search again.")
         ) from _verr
+    except requests.exceptions.HTTPError as _httperr:
+        # The search itself is GN3's (/api/search), and it answers 500 when the
+        # deployment has no Xapian index.  That is this server's problem, not
+        # the visitor's search: say so, and answer 503 so a monitor can see it.
+        current_app.logger.exception("Global search failed.")
+        return render_template(
+            "search_error.html",
+            search_error=("The search service could not run this search: %s"
+                          % _httperr)), 503
     search_type = request.args["type"]
     is_user_logged_in = session_info().get("user", {}).get("logged_in", False)
 
@@ -727,7 +855,7 @@ def submit_trait_form():
     return render_template(
         "submit_trait.html",
         species_and_groups=species_and_groups,
-        gn_server_url=GN_SERVER_URL,
+        gn_server_url=GN_MENU_URL,
         version=current_app.config.get("GN_VERSION"))
 
 
@@ -1136,6 +1264,26 @@ def show_trait_page():
 
         return redirect(url_for("index_page"))
 
+    def __show_trait_error__(err):
+        """Explain why the trait page cannot be shown.
+
+        The usual reason on a fresh deployment is that the authorisation
+        server has no resource for the trait: gn-auth keeps its own record of
+        every dataset and trait it is willing to serve, and this one's has not
+        been populated.  A 404 from gn-auth is therefore the server's gap, not
+        a bad link -- and it deserves a status a monitor can see, not a blank
+        page.
+        """
+        status = 404 if getattr(err, "status_code", 500) == 404 else 503
+        return render_template("show_trait_error.html",
+                               trait_error={
+                                   "dataset": dataset,
+                                   "trait_id": trait_id,
+                                   "status": status,
+                                   "auth_server": current_app.config.get(
+                                       "AUTH_SERVER_URL", ""),
+                               }), status
+
     def __show_trait__(databag):
         with database_connection(get_setting("SQL_URI")) as conn, conn.cursor() as cursor:
 
@@ -1175,7 +1323,7 @@ def show_trait_page():
                 item for item in privileges_data["privileges"])
         }
     ).either(
-        with_flash_error(render_template("show_trait_error.html")),
+        with_flash_error(__show_trait_error__),
         __show_trait__)
 
 @app.route("/save_trait", methods=('POST',))
@@ -1332,12 +1480,47 @@ def loading_page():
     if (run_id):
         streaming_enabled = True
     n_samples = 0  # ZS: So it can be displayed on loading page
-    if 'wanted_inputs' in initial_start_vars:
-        wanted = initial_start_vars['wanted_inputs'].split(",")
+    wanted = [name for name in
+              (initial_start_vars.get('wanted_inputs') or "").split(",")
+              if name]
+    # A trait/mapping tool sends wanted_inputs and the fields to compute with; a
+    # *collection* tool (correlation matrix, network graph, WGCNA, CTL, heatmap,
+    # comparison bar chart, partial correlations) submits the search page's form
+    # with tool_used and trait_list and no wanted_inputs at all -- there the
+    # whole form is the start_vars, which is what this page has always done.
+    collection_tool = not wanted and bool(initial_start_vars.get("tool_used"))
+    if not wanted and not collection_tool:
+        # The progress page is the answer to a form, and there is no form to
+        # answer: rendering it anyway leaves the page to submit an empty form
+        # and fail somewhere else.
+        app.logger.error("Loading page reached without a computation form.")
+        return error_response(
+            ("This page shows the progress of a computation and needs the form "
+             "that started it. Go back to the page you started it from and try "
+             "again."),
+            400)
+    if wanted:
         start_vars = {}
         for key, value in list(initial_start_vars.items()):
             if key in wanted:
                 start_vars[key] = value
+
+        # This page reports the progress of a *mapping*, so it can only run
+        # when the mapping form came with it.  Reaching create_dataset() with a
+        # missing key answered 500 with the generic "This error is not what we
+        # wanted to see" page; an empty or stale form is a bad request, not a
+        # crash, and it says so.
+        missing = [name for name in ('dataset', 'trait_id', 'sample_vals')
+                   if not start_vars.get(name)]
+        if missing:
+            app.logger.error("Loading page without a mapping form: %s missing",
+                             ", ".join(missing))
+            return error_response(
+                ("This page shows the progress of a mapping, and the request "
+                 "that reached it is not one: it has no "
+                 f"{', '.join(missing)}. Go back to the trait page and start "
+                 "the mapping again."),
+                400)
 
         if 'group' in start_vars:
             dataset = create_dataset(
@@ -1350,7 +1533,14 @@ def loading_page():
         else:
             samples = dataset.group.samplelist
 
-        sample_vals_dict = json.loads(start_vars['sample_vals'])
+        try:
+            sample_vals_dict = json.loads(start_vars['sample_vals'])
+        except ValueError:
+            return error_response(
+                ("This mapping request's sample values are not readable "
+                 f"({start_vars['sample_vals'][:80]!r}). Go back to the trait "
+                 "page and start the mapping again."),
+                400)
         sample_vals_dict = {k: sample_vals_dict[k] for k in samples if k in sample_vals_dict}
 
         if 'n_samples' in start_vars:
@@ -1382,7 +1572,16 @@ def loading_page():
             start_vars['vals_diff'] = get_diff_of_vals(sample_vals_dict, str(
                 start_vars['trait_id'] + ":" + str(start_vars['dataset'])), samples)
 
-        start_vars['wanted_inputs'] = initial_start_vars['wanted_inputs']
+        start_vars['wanted_inputs'] = ",".join(wanted)
+        # The template reads these directly ({% if start_vars.maf != "" %} and
+        # friends); a form that omitted one of them raised
+        # "'dict object' has no attribute 'covariates'" inside render_template,
+        # which is a 500 with a stack trace in it.  Fill the gaps instead.
+        for optional in ("transform", "covariates", "maf", "genofile",
+                         "control_marker", "do_control", "use_loco",
+                         "num_perm", "num_bootstrap", "mapping_scale",
+                         "form_url", "tool_used"):
+            start_vars.setdefault(optional, "")
 
         start_vars_container['start_vars'] = start_vars
     else:
@@ -1391,6 +1590,16 @@ def loading_page():
     start_vars_container["run_id"] = run_id
     rendered_template = render_template("loading.html", **start_vars_container)
     return rendered_template
+
+
+# The inputs RunMapping reads straight out of start_vars; a KeyError on one of
+# these means the form did not carry it (the trait page's JavaScript fills
+# sample_vals from the sample selection).  A KeyError on anything else is a
+# server-side bug.
+MAPPING_REQUIRED_INPUTS = ('trait_id', 'dataset', 'group', 'species', 'method',
+                           'sample_vals', 'vals_hash', 'transform', 'selected_chr',
+                           'mapping_scale', 'num_perm', 'manhattan_plot',
+                           'control_marker', 'do_control', 'genofile', 'pair_scan')
 
 
 @app.route("/run_mapping", methods=['POST'], endpoint='run_mapping_post')  # POST-only
@@ -1516,13 +1725,62 @@ def mapping_results_page(hash_of_inputs=None):
                                            temp_uuid, run_id=RUN_ID)
             Redis.set(key, pickle.dumps(template_vars), ex=7*24*60*60)
     except RQTLError as error:
-        return render_template("rqtl_error.html",
-                               error=error.message,
-                               status_code=error.status_code,
-                               log=error.log)
+        return error_response(error.message, error.status_code, error.log)
+    except KeyError as kerr:
+        # A KeyError only means "the form is incomplete" when the missing key is
+        # one of the inputs the mapping needs; a KeyError for anything else is
+        # this server's own bug (it used to be reported as a 400 "missing input
+        # 'results'", which sent people looking at their browser).
+        missing = kerr.args[0] if kerr.args else None
+        if missing in MAPPING_REQUIRED_INPUTS:
+            app.logger.exception("Mapping request is missing an input.")
+            return error_response(
+                (f"This mapping request is missing the input {missing}. Reload "
+                 "the trait page and start the mapping again; if it keeps "
+                 "happening, this page is not sending its sample selection."),
+                400)
+        app.logger.exception("Mapping failed on a missing key of its own.")
+        return error_response(
+            (f"The mapping failed on this server: it looked for {missing} and "
+             "there was none. That is a bug here, not in your request; the log "
+             "has the traceback."),
+            500)
+    except ValueError as verr:
+        # A parameter the run cannot use -- e.g. selected_chr that is not one of
+        # the numbers the form offers.  That is a bad request, not a crash.
+        app.logger.exception("Mapping request has an unusable parameter.")
+        return error_response(
+            ("This mapping request has a parameter the server cannot use: "
+             f"{verr}. Reload the trait page and try again."),
+            400)
+    except (FileNotFoundError, PermissionError) as filerr:
+        # The tool or the data this mapping needs is not on this server.
+        app.logger.exception("Mapping needs something this server lacks.")
+        return error_response(
+            (f"This server cannot run this mapping: {filerr}. The mapping needs "
+             "a program or the group's genotype data that this deployment does "
+             "not have -- a server-side gap, not a problem with the trait."),
+            503)
+    except requests.HTTPError as httperr:
+        app.logger.exception("Mapping service answered an error.")
+        return error_response(
+            (f"The mapping service answered an error: {httperr}. That is the "
+             "GeneNetwork3 API this page calls, not the mapping itself."),
+            503)
+    except Exception as excerr:  # noqa: BLE001 - last resort, see below
+        # Anything else still gets the reason on the page.  The generic handler
+        # used to answer "This error is not what we wanted to see" with no hint
+        # at all, and a mapping failure with no explanation is the thing this
+        # whole block exists to prevent.
+        app.logger.exception("Mapping failed.")
+        return error_response(
+            (f"The mapping failed with {type(excerr).__name__}: {excerr}. The "
+             "server log has the traceback; please report it if it persists."),
+            500)
     if template_vars.no_results:
         raise NoMappingResultsError(
-            start_vars["trait_id"], start_vars["dataset"], start_vars["method"])
+            start_vars["trait_id"], start_vars["dataset"], start_vars["method"],
+            detail=getattr(template_vars, "results_detail", None))
 
     if not template_vars.pair_scan:
         template_vars.js_data = json.dumps(template_vars.js_data,

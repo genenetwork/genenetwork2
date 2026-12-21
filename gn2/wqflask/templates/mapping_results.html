@@ -979,9 +979,12 @@
                     setIntervalAnalystTable(resp.header, resp.body);
                 }).fail(function (xhr, status) {
                     if (status === 'abort') return;
+                    var message = (typeof gn2AjaxErrorMessage === 'function')
+                        ? gn2AjaxErrorMessage(xhr)
+                        : 'Could not load interval data.';
                     $(IA_TABLE).find('tbody').html(
-                        '<tr><td colspan="100%">Could not load interval ' +
-                        'data.</td></tr>');
+                        $('<tr>').append($('<td>').attr('colspan', '100%')
+                            .text('Could not load interval data: ' + message)));
                 });
             }
 

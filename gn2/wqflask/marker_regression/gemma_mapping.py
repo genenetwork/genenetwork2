@@ -1,4 +1,7 @@
 import os
+import subprocess
+import re
+import tempfile
 import math
 import string
 import random
@@ -17,10 +20,48 @@ from gn2.utility.tools import get_setting
 from gn_libs.mysqldb import database_connection
 from gn3.computations.gemma import generate_hash_of_string
 
+from gn2.wqflask.marker_regression.rqtl_mapping import RQTLError
+
 
 GEMMAOPTS = "-debug"
 if WEBSERVER_MODE == 'PROD':
     GEMMAOPTS = "-no-check"
+
+
+def run_gemma_wrapper(command, output_file=None):
+    """Run one gemma-wrapper command and hand back what it said.
+
+    os.system() threw the wrapper's output at the server log and returned a
+    status nobody looked at, so when the wrapper could not run at all -- for
+    instance "parallel: command not found (looked in PATH)" -- the mapping
+    simply had no results and the page said only that.  The output now comes
+    back here so the error page can show it.
+    """
+    logging.debug("gemma-wrapper: %s", command)
+    completed = subprocess.run(
+        command, shell=True, capture_output=True, text=True, check=False)
+    output = f"{completed.stdout or ''}{completed.stderr or ''}".strip()
+    if output:
+        logging.info("gemma-wrapper output: %s", output)
+    # Keep the words, drop Ruby's backtrace: "/gnu/store/...:812:in `block'"
+    # tells the person reading the page nothing, while "gemma: **** WARNING ..."
+    # and "FATAL ERROR: ..." are the whole point.
+    summary = "\n".join(
+        line for line in output.splitlines()
+        if not line.lstrip().startswith("from ")
+        and not re.match(r"^\S*/gnu/store/\S*:\d+:in ", line))
+    if completed.returncode != 0:
+        raise RQTLError(
+            (f"The GEMMA wrapper failed (exit status {completed.returncode}): "
+             f"{summary[-1200:] or 'it printed nothing'}"),
+            503)
+    if output_file and (not os.path.exists(output_file)
+                        or os.path.getsize(output_file) == 0):
+        raise RQTLError(
+            (f"The GEMMA wrapper ran but wrote no results to {output_file}. "
+             f"Its output was: {summary[-1200:] or 'nothing'}"),
+            503)
+    return output
 
 
 def generate_random_n_string(n):
@@ -78,8 +119,7 @@ def run_gemma(this_trait, this_dataset, samples, vals, covariates, use_loco,
                                   f"{pheno_filepath} -a "
                                   f"{snps_filepath} -gk > "
                                   f"{k_json_output_filepath}")
-            logging.debug("generate_k_command: %s", generate_k_command)
-            os.system(generate_k_command)
+            run_gemma_wrapper(generate_k_command, k_json_output_filepath)
 
             gemma_command = (f"{GEMMA_WRAPPER_COMMAND} --json --loco "
                              f"--input {k_json_output_filepath} "
@@ -107,8 +147,9 @@ def run_gemma(this_trait, this_dataset, samples, vals, covariates, use_loco,
                                   f"{flat_files('genotype/bimbam')}/"
                                   f"{genofile_name}_snps.txt -gk > "
                                   f"{TEMPDIR}/gn2/{k_output_filename}.json")
-            logging.debug("generate_k_command: %s", generate_k_command)
-            os.system(generate_k_command)
+            run_gemma_wrapper(
+                generate_k_command,
+                f"{TEMPDIR}/gn2/{k_output_filename}.json")
 
             gemma_command = (f"{GEMMA_WRAPPER_COMMAND} --json --input "
                              f"{TEMPDIR}/gn2/{k_output_filename}.json -- "
@@ -125,8 +166,8 @@ def run_gemma(this_trait, this_dataset, samples, vals, covariates, use_loco,
             else:
                 gemma_command += f" > {TEMPDIR}/gn2/{gwa_output_filename}.json"
 
-        logging.debug("gemma_command: %s", gemma_command)
-        os.system(gemma_command)
+        run_gemma_wrapper(
+            gemma_command, f"{TEMPDIR}/gn2/{gwa_output_filename}.json")
     else:
         gwa_output_filename = output_files
 
@@ -195,6 +236,29 @@ def gen_covariates_file(this_dataset, covariates, samples):
     return filename
 
 
+def _resolve_wrapper_output(name, output_filename):
+    """Turn a gemma-wrapper result name into a path this process can open.
+
+    The wrapper writes per-chromosome .assoc.txt files into a temporary
+    directory of its own, and the JSON's "files" entries are *bare names*
+    ("<hash>.7.assoc.txt.assoc.txt").  Without --lmdb it copies those .txt files
+    to Dir.tmpdir (i.e. TMPDIR) before it cleans up, but the names stay relative,
+    so os.path.isfile() was asking about "<name>" in the web app's working
+    directory -- "/" in a container -- and answered no for every chromosome.
+    """
+    if not name:
+        return None
+    if os.path.isabs(name):
+        return name if os.path.isfile(name) else None
+    base = os.path.basename(name)
+    for directory in (os.path.dirname(output_filename), TEMPDIR,
+                      tempfile.gettempdir(), os.getcwd()):
+        candidate = os.path.join(directory, base)
+        if os.path.isfile(candidate):
+            return candidate
+    return None
+
+
 def parse_loco_output(this_dataset, gwa_output_filename, loco="True"):
 
     output_filename = f"{TEMPDIR}/gn2/{gwa_output_filename}.json"
@@ -207,16 +271,22 @@ def parse_loco_output(this_dataset, gwa_output_filename, loco="True"):
 
     files = data['files']
     for file in files:
-        output_filelist.append(file[2])
+        if len(file) > 2:
+            output_filelist.append(file[2])
 
     included_markers = []
     p_values = []
     marker_obs = []
     previous_chr = 0
 
-    for this_file in output_filelist:
-        if not os.path.isfile(this_file):
-            break
+    missing = []
+    for wanted_name in output_filelist:
+        this_file = _resolve_wrapper_output(wanted_name, output_filename)
+        if this_file is None:
+            # One chromosome's file not being where the wrapper said is worth
+            # reporting, but it must not silently truncate the other nineteen.
+            missing.append(wanted_name)
+            continue
         with open(this_file) as output_file:
             for line in output_file:
                 if line.startswith("chr\t"):
@@ -247,4 +317,16 @@ def parse_loco_output(this_dataset, gwa_output_filename, loco="True"):
                     included_markers.append(line.split("\t")[1])
                     p_values.append(float(line.split("\t")[9]))
 
+    if not marker_obs and missing:
+        raise RQTLError(
+            (f"GEMMA wrote its results, but none of the {len(missing)} files it "
+             f"names in {output_filename} could be found (looked for "
+             f"{', '.join(missing[:3])}… in {os.path.dirname(output_filename)}, "
+             f"{TEMPDIR} and {tempfile.gettempdir()}). That is a server-side "
+             "problem: the wrapper's output directory is not where GN2 looks."),
+            503)
+    if missing:
+        logging.warning("GEMMA: %d of %d result files were not found; "
+                        "reported %d markers from the rest",
+                        len(missing), len(output_filelist), len(marker_obs))
     return marker_obs

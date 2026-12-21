@@ -99,7 +99,7 @@ def gen_pheno_txt_file_plink(this_trait, dataset, vals, pheno_filename=''):
 
 
 def get_samples_from_ped_file(dataset):
-    ped_file = open(f"{flat_files('mapping')}{dataset.group.name}.ped", "r")
+    ped_file = open(f"{flat_files('mapping')}/{dataset.group.name}.ped", "r")
     line = ped_file.readline()
     sample_list = []
 

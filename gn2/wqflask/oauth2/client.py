@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from flask import current_app as app
 from pymonad.either import Left, Right, Either
 from authlib.common.urls import url_decode
-from authlib.jose.errors import BadSignatureError
+from authlib.jose.errors import BadSignatureError, JoseError
 from authlib.jose import KeySet, JsonWebKey, JsonWebToken
 from authlib.integrations.requests_client import OAuth2Session
 
@@ -43,20 +43,84 @@ def user_logged_in():
     return suser["logged_in"] and suser["token"].is_right()
 
 
+#: How long the auth server's public keys are trusted before they are fetched
+#: again.  The session-based path below refreshes on the same schedule.
+JWKS_TTL_SECONDS = timedelta(hours=2).seconds
+
+_JWKS_CACHE = {"keys": None, "source": None, "fetched_at": 0.0}
+
+
+def _verified_claims(token_string: str, keyset: KeySet) -> Either:
+    """Right(claims) if the token was signed by KEYSET and is still current.
+
+    The one place that knows what a GeneNetwork token is: RS256, signed by the
+    auth server, claims validated (exp/nbf/iat).  See
+    https://docs.authlib.org/en/latest/jose/jwt.html (CVE-2016-10555: the
+    algorithm must be pinned, which is what JsonWebToken(["RS256"]) does).
+    """
+    if not bool(token_string):
+        return Left("NO-TOKEN")
+
+    jwt = JsonWebToken(["RS256"])
+    for key in keyset.keys:
+        try:
+            claims = jwt.decode(token_string, key)
+            claims.validate()
+            return Right(dict(claims))
+        except BadSignatureError:
+            continue        # signed by another key: try the next one
+        except JoseError as joseerror:
+            return Left(str(joseerror))     # right key, bad or expired claims
+
+    return Left("INVALID-TOKEN")
+
+
+def auth_server_public_jwks(force_refresh: bool = False) -> KeySet:
+    """The auth server's public keys (gn-auth's /auth/public-jwks).
+
+    Cached in the process, not in the cookie session the browser path uses: an
+    API call has no session, and the keys are the same for every caller.  They
+    are refetched when stale, so a rotated key is picked up without a restart.
+    """
+    source = authserver_uri()
+    now = datetime.now().timestamp()
+    cached = _JWKS_CACHE
+    if (not force_refresh
+            and cached["keys"] is not None
+            and cached["source"] == source
+            and len(cached["keys"].keys) > 0
+            and (now - cached["fetched_at"]) < JWKS_TTL_SECONDS):
+        return cached["keys"]
+
+    jwksuri = urljoin(source, "auth/public-jwks")
+    try:
+        response = requests.get(jwksuri, timeout=10)
+        response.raise_for_status()
+        keys = KeySet([JsonWebKey.import_key(key)
+                       for key in response.json()["jwks"]])
+    except (requests.RequestException, KeyError, ValueError) as err:
+        raise ExternalRequestError(jwksuri, err) from err
+
+    _JWKS_CACHE.update({"keys": keys, "source": source, "fetched_at": now})
+    return keys
+
+
+def verify_access_token(token_string: str) -> Either:
+    """Right(claims) for a token this auth server issued; Left(reason) if not.
+
+    Raises ExternalRequestError when the auth server cannot be reached, so the
+    caller can tell "this token is bad" from "I cannot check right now".
+    """
+    return _verified_claims(token_string, auth_server_public_jwks())
+
+
 def __make_token_validator__(keys: KeySet):
     """Make a token validator function."""
     def __validator__(token: dict):
-        for key in keys.keys:
-            try:
-                # Fixes CVE-2016-10555. See
-                # https://docs.authlib.org/en/latest/jose/jwt.html
-                jwt = JsonWebToken(["RS256"])
-                jwt.decode(token["access_token"], key)
-                return Right(token)
-            except BadSignatureError:
-                pass
-
-        return Left("INVALID-TOKEN")
+        return _verified_claims(
+            token.get("access_token", ""), keys
+        ).either(lambda _err: Left("INVALID-TOKEN"),
+                 lambda _claims: Right(token))
 
     return __validator__
 

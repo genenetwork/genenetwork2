@@ -9,8 +9,14 @@
 
     <div class="container">
         <input type="hidden" name="uc_id" id="uc_id" value="{{ uc_id }}">
+        {% if search_error %}
+        <p>The search could not be run on this server.</p>
+        <p><i>{{ search_error }}</i></p>
+        <p><i>This is a problem with the deployment, not with your search terms.</i></p>
+        {% else %}
         <p>You entered at least one incorrect search command, or your search term was not applicable to the dataset type.</p>
         <p><i>Some search terms may not be applicable to Phenotype or Genotype datasets (RIF, etc)</i></p>
+        {% endif %}
     </div>
 
     <div id="myModal"></div>

@@ -1,7 +1,6 @@
 <title>Loading {{ start_vars.tool_used }} Results</title>
 <link REL="stylesheet" TYPE="text/css" href="{{ url_for('css', filename='bootstrap/css/bootstrap.css') }}" />
 <link REL="stylesheet" TYPE="text/css" href="/static/new/css/bootstrap-custom.css" />
-<link rel="stylesheet" type="text/css" href="{{ url_for('css', filename='xterm/xterm.min.css') }}" />
 
 <style>
 /* Force text wrapping in terminal */
@@ -144,7 +143,8 @@
 
 <script src="{{ url_for('js', filename='jquery/jquery.min.js') }}" type="text/javascript"></script>
 <script src="{{ url_for('js', filename='bootstrap/js/bootstrap.min.js') }}" type="text/javascript"></script>
-<script src="{{ url_for('js', filename='xterm/xterm.min.js') }}" type="text/javascript"></script>
+<script src="{{ url_for('static', filename='new/javascript/terminal_shim.js') }}" type="text/javascript"></script>
+<script src="{{ url_for('static', filename='new/javascript/ajax_error.js') }}" type="text/javascript"></script>
 
 
 <script type="text/javascript">
@@ -178,7 +178,13 @@
 
             const response = await fetch(request);            
             if (!response.ok) {
-                console.error(`Failed to fetch: ${response.statusText}`);
+                const problem = await response.text().catch(() => "");
+                let detail = problem.trim();
+                try {
+                    detail = JSON.parse(detail).error || detail;
+                } catch (err) { /* not JSON: keep the text */ }
+                console.error(`Failed to fetch: ${response.status} ${response.statusText}`);
+                writeError(term, detail || `The server answered ${response.status} ${response.statusText} and gave no explanation.`);
                 break;
             }
 
@@ -276,10 +282,26 @@ $("#loading_form").on('submit', function(e) {
             }
         },
         error: function(xhr) {
+            /* The server parks the message and hands back the address of the
+               regular GeneNetwork error page; go there, so the failure looks
+               like every other GeneNetwork failure instead of one line of
+               text on this page. */
+            var payload = xhr.responseJSON || {};
+            if (payload.error_url) {
+                window.location.href = payload.error_url;
+                return;
+            }
             $('.loading-metadata').hide();
             $('.error-message').show();
-            $('.error-message').text(xhr.statusText);
-            console.error("Error:", xhr.statusText);
+            /* No error page to go to (nginx answered, the instance died):
+               show the best description the response carries. */
+            var message = gn2AjaxErrorMessage(xhr);
+            $('.error-message').text(message);
+            $('.error-message').append(
+                $('<p>').css({ 'font-size': '16px', 'margin-top': '24px' })
+                    .text('The server log has the details. If this keeps '
+                          + 'happening, please report it.'));
+            console.error("Error:", message);
         }
     });
 });

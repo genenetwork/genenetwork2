@@ -102,6 +102,7 @@ app.jinja_env.globals.update(
     user_details=user_details,
     num_collections=numcoll,
     is_test_feature_enabled=app.config.get("TEST_FEATURE_SWITCH", False),
+    debug_banner=app.config.get("DEBUG_BANNER", False),
     datetime=datetime)
 
 

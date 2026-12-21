@@ -144,6 +144,14 @@ def flash_success(success):
     flash(f"{success['description']}", "alert-success")
 
 def with_flash_error(response) -> Callable:
+    """Flash the error, then produce RESPONSE.
+
+    RESPONSE is either a ready response or a callable taking the error.  The
+    callable form is what templates need: the flash has to be set *before* the
+    template is rendered, otherwise the page comes out with the message
+    missing -- which is how a trait page ended up blank instead of explaining
+    why it could not show the trait.
+    """
     def __err__(err) -> Response:
         error = process_error(err)
         error_description = (error.get("error_description")
@@ -152,7 +160,7 @@ def with_flash_error(response) -> Callable:
         flash(f"{error['status_code']} {error['error']}: "
               f"{error_description}",
               "alert-danger")
-        return response
+        return response(err) if callable(response) else response
     return __err__
 
 def with_flash_success(response) -> Callable:

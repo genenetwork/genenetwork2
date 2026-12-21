@@ -32,28 +32,28 @@
               href="{{ url_for('css', filename='bootstrap/css/bootstrap.css') }}" />
         <link REL="stylesheet"
               TYPE="text/css"
-              href="{{ url_for('static', filename='/new/css/bootstrap-custom.css') }}" />
+              href="{{ url_for('static', filename='new/css/bootstrap-custom.css') }}" />
         <link REL="stylesheet"
               TYPE="text/css"
-              href="{{ url_for('static', filename='/new/css/non-responsive.css') }}" />
+              href="{{ url_for('static', filename='new/css/non-responsive.css') }}" />
         <link REL="stylesheet"
               TYPE="text/css"
-              href="{{ url_for('static', filename='/new/css/docs.css') }}" />
+              href="{{ url_for('static', filename='new/css/docs.css') }}" />
         <link REL="stylesheet"
               TYPE="text/css"
-              href="{{ url_for('static', filename='/new/css/colorbox.css') }}" />
+              href="{{ url_for('static', filename='new/css/colorbox.css') }}" />
         <link REL="stylesheet"
               TYPE="text/css"
-              href="{{ url_for('static', filename='/new/css/colorbox-overrides.css') }}" />
+              href="{{ url_for('static', filename='new/css/colorbox-overrides.css') }}" />
         <link REL="stylesheet"
               TYPE="text/css"
-              href="{{ url_for('static', filename='/new/css/parsley.css') }}" />
+              href="{{ url_for('static', filename='new/css/parsley.css') }}" />
         <link REL="stylesheet"
               TYPE="text/css"
-              href="{{ url_for('static', filename='/new/css/broken_links.css') }}" />
+              href="{{ url_for('static', filename='new/css/broken_links.css') }}" />
         <link REL="stylesheet"
               TYPE="text/css"
-              href="{{ url_for('static', filename='/new/css/main.css') }}" />
+              href="{{ url_for('static', filename='new/css/main.css') }}" />
         <link rel="stylesheet"
               type="text/css"
               href="{{ url_for('css', filename='fontawesome/css/font-awesome.min.css') }}" />
@@ -136,7 +136,7 @@
 	<br/>
 	{% endif %}
         <!-- Navbar ================================================== -->
-        <div id="navbar" class="navbar navbar-inverse navbar-static-top pull-left navbar-test"
+        <div id="navbar" class="navbar navbar-inverse navbar-static-top pull-left navbar-test{% if debug_banner %} navbar-debug{% endif %}"
              role="navigation"
              style="width: 100%;
                     min-width: 1000px;
@@ -150,6 +150,9 @@
 				GeneNetwork
 				{% if is_test_feature_enabled %}
 				[CD]
+				{% endif %}
+				{% if debug_banner %}
+				<span class="debug-tag">(DEBUG)</span>
 				{% endif %}
 			    </a>
                         </li>
@@ -481,6 +484,10 @@
                      }
                  })
         </script>
+        <!-- One place that turns a failed ajax call into its message;
+             loading.html, the mapping pages and the trait page all use it. -->
+        <script src="{{ url_for('static', filename='new/javascript/ajax_error.js') }}"
+                type="text/javascript"></script>
         <script src="{{ url_for('js', filename='jquery-cookie/jquery.cookie.js') }}"
                 type="text/javascript"></script>
         <script language="javascript"

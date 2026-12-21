@@ -98,8 +98,21 @@ def run_rqtl(trait_name, vals, samples, dataset, pair_scan,
     if geno_file is None:
         if dataset.group.genofile:
             geno_file = locate(dataset.group.genofile, "genotype")
+            wanted_geno = dataset.group.genofile
         else:
             geno_file = locate(dataset.group.name + ".geno", "genotype")
+            wanted_geno = dataset.group.name + ".geno"
+    else:
+        wanted_geno = geno_file
+
+    if geno_file is None:
+        # requests drops a None value from the form, so GN3 used to answer
+        # 500 "BadRequestKeyError: geno_file" and this function then died on
+        # rqtl_output['results'].  Say which file is missing instead.
+        raise RQTLError(
+            f"R/qtl needs the genotype file {wanted_geno} for group "
+            f"{dataset.group.name}, and this server does not have it.",
+            503)
 
     post_data = {
         "pheno_file": pheno_file,
@@ -138,10 +151,30 @@ def run_rqtl(trait_name, vals, samples, dataset, pair_scan,
         return rqtl_output["qtl_results"]
     else:
         # use rqtl1
-        rqtl_output = __pk__(
-        "R/qtl or Pair-Scan results",
-        requests.post(urljoin(GN3_LOCAL_URL, f"api/rqtl/compute?id={run_id}"),
-                      data=post_data).json())
+        response = requests.post(
+            urljoin(GN3_LOCAL_URL, f"/api/rqtl/compute?id={run_id}"),
+            data=post_data)
+        if not response.ok:
+            # GN3 answers an error as {"error": ..., "error_description": ...,
+            # "trace": ...}; indexing ['results'] on that raised a bare
+            # KeyError: 'results', which told nobody anything.
+            try:
+                payload = response.json()
+            except ValueError:
+                payload = {"error_description": response.text[:400]}
+            raise RQTLError(
+                (f"R/qtl (GN3 /api/rqtl/compute) answered "
+                 f"{response.status_code}: {payload.get('error', '')}: "
+                 f"{payload.get('error_description', '')}"),
+                response.status_code,
+                payload.get("trace", ""))
+        rqtl_output = __pk__("R/qtl or Pair-Scan results", response.json())
+        if "results" not in rqtl_output:
+            raise RQTLError(
+                ("R/qtl answered without any results "
+                 f"({', '.join(rqtl_output) or 'empty answer'}); the run did "
+                 "not produce a mapping."),
+                503)
     if num_perm > 0:
         # get permutation results
         return rqtl_output['perm_results'], rqtl_output['suggestive'], rqtl_output['significant'], rqtl_output['results']

@@ -164,8 +164,21 @@ class DatasetGroup:
             # If not found in JSON, get samplelist from .geno file
             if self.samplelist is None:
                 genotype_fn = locate_ignore_error(self.name + ".geno", 'genotype')
-                self.samplelist = get_group_samplelists.get_samplelist_from_geno(
-                    genotype_fn)
+                if genotype_fn is not None:
+                    self.samplelist = \
+                        get_group_samplelists.get_samplelist_from_geno(genotype_fn)
+
+            # ... and if this deployment has no genotype files at all, ask the
+            # database: the search results page only needs the group's strains.
+            if self.samplelist is None:
+                self.samplelist = get_group_samplelists.get_samplelist_from_db(
+                    self.name)
+
+            if self.samplelist is None:
+                raise FileNotFoundError(
+                    "Cannot find a sample list for the group '%s': no Redis "
+                    "entry, no %s.json, no .geno file, and no rows in the "
+                    "database for it." % (self.name, self.name))
 
             if USE_REDIS:
                 redis_conn.set(key, json.dumps(self.samplelist))

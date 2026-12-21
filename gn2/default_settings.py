@@ -30,6 +30,14 @@ GN_VERSION = "3.12-rc1" # sync up with GN2
 # Basic flask settings: https://flask.palletsprojects.com/en/stable/config/
 SECRET_KEY = ""
 MAX_CONTENT_LENGTH = None # No limit: control with Nginx
+# The JSON API (/api/v_pre1/...) wants a GeneNetwork token, issued by the auth
+# server at AUTH_SERVER_URL.  Set to False only where no auth server exists.
+API_REQUIRES_GN_TOKEN = True
+
+# Say so in the page: a debug deployment turns the navigation bar dark red and
+# tags the home link "(DEBUG)", so a test instance cannot be mistaken for
+# production in a screenshot or a shared URL.  The dev containers set it.
+DEBUG_BANNER = False
 MAX_FORM_MEMORY_SIZE = 10 * 1024 * 1024 # 1MB
 MAX_FORM_PARTS = 1000 # Max number of fields
 
