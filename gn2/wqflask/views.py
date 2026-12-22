@@ -299,6 +299,28 @@ def test_network():
     return result.json()
 
 
+@app.route("/menu/generate/json")
+def dataset_menu_json():
+    """Serve the dataset menu from GN3, server side.
+
+    The browser used to fetch this straight from GN3 ({GN_MENU_URL}/menu/
+    generate/json, i.e. nginx's /api3/ prefix), which meant GN3 had to be
+    published to the world -- the one route the principle "nothing public
+    without a reason" allowed.  GN2 asks GN3 over the loopback instead, so the
+    menu is still one request for the browser and GN3 needs no public door at
+    all.  The payload is the public dataset list (128634 bytes on
+    genenetwork.org), the same data the home page has always shown.
+    """
+    try:
+        response = requests.get(
+            urljoin(GN_SERVER_URL, "menu/generate/json"), timeout=60)
+        response.raise_for_status()
+    except requests.RequestException as exc:
+        return flask.jsonify({"error": "the dataset menu is unavailable",
+                              "detail": str(exc)}), 503
+    return flask.jsonify(response.json())
+
+
 @app.route("/")
 def index_page():
     anon_id = session_info()["anon_id"]
@@ -752,7 +774,10 @@ def gnqna_rating(task_id, weight):
 
 
 @app.route("/gsearch_updating", methods=('POST',))
+@login_required("search index update")
 def gsearch_updating():
+    """Trigger a Xapian reindex.  Unauthenticated, this was a one-request way to
+    start an expensive job; it needs a logged-in user."""
     result = UpdateGSearch(request.args).__dict__
     return result['results']
 
@@ -2528,8 +2553,14 @@ def approve_reject_diff() -> Response:
 
 @app.route("/genewiki/edit", methods=["GET", "POST"], defaults={'comment_id': None})
 @app.route("/genewiki/<int:comment_id>/edit", methods=["GET", "POST"])
+@login_required("GeneWiki editor")
 def edit_wiki(comment_id: Optional[int]):
-    """fetch generif metadata from gn3 and display it"""
+    """fetch generif metadata from gn3 and display it
+
+    A POST here writes GeneWiki content through GN3's metadata API, and GN3 has
+    no authentication of its own, so this route is the write path and needs a
+    logged-in user.  It had no guard at all.
+    """
     if request.method == "GET":
         last_wiki_content = {}
         if comment_id:
@@ -2587,6 +2618,7 @@ def edit_wiki(comment_id: Optional[int]):
 
 
 @app.route("/genewiki", methods=["POST", "GET"])
+@login_required("GeneWiki")
 def search_wiki():
     """Search genewiki for a given symbol"""
     if request.method == "GET":
