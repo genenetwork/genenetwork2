@@ -1,6 +1,7 @@
 """Tests for the QTLReaper maintenance script."""
 
 import importlib.util
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -148,3 +149,12 @@ def test_dbconnection_does_not_mask_rollback_errors(monkeypatch):
                 db="db", user="user", passwd="pass",
                 host="host", port=3306):
             raise ValueError("original failure")
+
+
+def test_format_trait_value_normalises_numeric_types():
+    """Write valid numeric text even when MySQLdb returns non-str values."""
+    assert qtl_reaper.format_trait_value(None) == "NaN"
+    assert qtl_reaper.format_trait_value(b"1.5") == "1.5"
+    assert qtl_reaper.format_trait_value(Decimal("2.5")) == "2.5"
+    assert qtl_reaper.format_trait_value("not-a-number") == "NaN"
+    assert qtl_reaper.format_trait_value(float("nan")) == "NaN"
