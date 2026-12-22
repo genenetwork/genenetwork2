@@ -44,12 +44,20 @@ def dbconnection(db, user, passwd, host, port):
     try:
         yield conn
     except Exception:
-        conn.rollback()
+        try:
+            conn.rollback()
+        except MySQLdb.Error:
+            # Do not mask the original failure with a rollback failure on an
+            # already-closed connection.
+            pass
         raise
     else:
         conn.commit()
     finally:
-        conn.close()
+        try:
+            conn.close()
+        except MySQLdb.Error:
+            pass
 
 
 def read_genotype_strains(genotype_path):
@@ -225,21 +233,22 @@ def _update_probe_xrefs(cursor, updates, batch_size):
 
 
 def run_qtl_reaper(# pylint: disable=[too-many-arguments,too-many-locals]
-        conn, genotype_dir, freeze_ids, *,
+        db_config, genotype_dir, freeze_ids, *,
         qtlreaper, min_strains=MIN_STRAINS, batch_size=1000):
     """Recompute and persist QTL results for the requested freezes."""
     print("Fetching InbredSet and freeze metadata...", flush=True)
-    with conn.cursor() as cursor:
-        inbred_sets = _fetch_inbred_sets(cursor, genotype_dir)
-        freeze_ids = ([int(freeze_id) for freeze_id in freeze_ids]
-                      if freeze_ids else _fetch_freeze_ids(cursor))
-        freeze_ids = [freeze_id for freeze_id in freeze_ids
-                      if freeze_id != 215]
-        if not freeze_ids:
-            print("No freezes to process.", flush=True)
-            return
-        print(f"Processing {len(freeze_ids)} freeze(s).", flush=True)
-        freeze_inbred_sets = _fetch_freeze_inbred_sets(cursor, freeze_ids)
+    with dbconnection(**db_config) as conn:
+        with conn.cursor() as cursor:
+            inbred_sets = _fetch_inbred_sets(cursor, genotype_dir)
+            freeze_ids = ([int(freeze_id) for freeze_id in freeze_ids]
+                          if freeze_ids else _fetch_freeze_ids(cursor))
+            freeze_ids = [freeze_id for freeze_id in freeze_ids
+                          if freeze_id != 215]
+            if not freeze_ids:
+                print("No freezes to process.", flush=True)
+                return
+            print(f"Processing {len(freeze_ids)} freeze(s).", flush=True)
+            freeze_inbred_sets = _fetch_freeze_inbred_sets(cursor, freeze_ids)
 
     strain_cache = {}
     for freeze_id in freeze_ids:
@@ -262,20 +271,23 @@ def run_qtl_reaper(# pylint: disable=[too-many-arguments,too-many-locals]
 
         with tempfile.TemporaryDirectory(
                 prefix=f"qtlreaper-{freeze_id}-") as tmpdir:
-            data_cursor = conn.cursor(MySQLdb.cursors.SSCursor)
-            try:
-                count = write_traits_file(
-                    group_probe_values(
-                        _fetch_probe_values(data_cursor, freeze_id),
-                        genotype_strains),
-                    genotype_strains,
-                    Path(tmpdir) / "traits.tsv",
-                    min_strains=min_strains,
-                    progress=lambda seen, _freeze_id=freeze_id: print(
-                        f"Freeze {_freeze_id}: read {seen} probe rows...",
-                        flush=True))
-            finally:
-                data_cursor.close()
+            # The fetch connection is closed before the long qtlreaper run so
+            # MySQL can never time it out while we are not using it.
+            with dbconnection(**db_config) as conn:
+                data_cursor = conn.cursor(MySQLdb.cursors.SSCursor)
+                try:
+                    count = write_traits_file(
+                        group_probe_values(
+                            _fetch_probe_values(data_cursor, freeze_id),
+                            genotype_strains),
+                        genotype_strains,
+                        Path(tmpdir) / "traits.tsv",
+                        min_strains=min_strains,
+                        progress=lambda seen, _freeze_id=freeze_id: print(
+                            f"Freeze {_freeze_id}: read {seen} probe rows...",
+                            flush=True))
+                finally:
+                    data_cursor.close()
 
             if count == 0:
                 print(f"Skipping freeze {freeze_id}: no usable traits",
@@ -295,9 +307,13 @@ def run_qtl_reaper(# pylint: disable=[too-many-arguments,too-many-locals]
                   flush=True)
             best = parse_highest_lrs(output_path)
             updates = build_updates(freeze_id, best)
-            with conn.cursor() as update_cursor:
-                _update_probe_xrefs(update_cursor, updates, batch_size)
-            conn.commit()
+            if updates:
+                # A fresh write connection is opened after qtlreaper; the
+                # read connection has already been closed.
+                with dbconnection(**db_config) as conn:
+                    with conn.cursor() as update_cursor:
+                        _update_probe_xrefs(
+                            update_cursor, updates, batch_size)
             print(f"Freeze {freeze_id}: updated {len(updates)} probes",
                   flush=True)
 
@@ -332,14 +348,13 @@ def main():
         help="Batch size for ProbeSetXRef updates.")
     args = parser.parse_args()
 
-    with dbconnection(**read_db_config(args.db_config_file)) as conn:
-        run_qtl_reaper(
-            conn,
-            args.genotype_dir,
-            args.ProbeSetFreezeIds,
-            qtlreaper=args.qtlreaper,
-            min_strains=args.min_strains,
-            batch_size=args.batch_size)
+    run_qtl_reaper(
+        read_db_config(args.db_config_file),
+        args.genotype_dir,
+        args.ProbeSetFreezeIds,
+        qtlreaper=args.qtlreaper,
+        min_strains=args.min_strains,
+        batch_size=args.batch_size)
 
 
 if __name__ == "__main__":
