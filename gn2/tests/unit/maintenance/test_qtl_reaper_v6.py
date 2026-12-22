@@ -122,3 +122,29 @@ def test_write_traits_file_reports_progress(tmp_path):
         progress=calls.append,
         progress_every=2)
     assert calls == [2]
+
+
+def test_dbconnection_does_not_mask_rollback_errors(monkeypatch):
+    """A failed rollback must not hide the original exception."""
+    class BrokenConnection:
+        """Connection whose rollback also fails, as after a 2006 error."""
+
+        def rollback(self):
+            """Simulate a rollback on a closed connection."""
+            raise qtl_reaper.MySQLdb.OperationalError(2006, "server gone")
+
+        def commit(self):
+            """No-op commit."""
+
+        def close(self):
+            """Simulate closing an already-closed connection."""
+            raise qtl_reaper.MySQLdb.OperationalError(2006, "server gone")
+
+    monkeypatch.setattr(
+        qtl_reaper.MySQLdb, "Connect",
+        lambda **kwargs: BrokenConnection())
+    with pytest.raises(ValueError, match="original failure"):
+        with qtl_reaper.dbconnection(
+                db="db", user="user", passwd="pass",
+                host="host", port=3306):
+            raise ValueError("original failure")
