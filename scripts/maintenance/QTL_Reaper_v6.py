@@ -81,7 +81,7 @@ def format_trait_value(value):
         numeric = float(value)
     except (TypeError, ValueError):
         return MISSING_TRAIT_VALUE
-    return MISSING_TRAIT_VALUE if math.isnan(numeric) else str(value)
+    return MISSING_TRAIT_VALUE if math.isnan(numeric) else str(numeric)
 
 
 def group_probe_values(rows, genotype_strains):
