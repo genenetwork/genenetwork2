@@ -1,14 +1,14 @@
 "DatasetType class ..."
 
 import json
-import requests
+
 from typing import Optional, Dict
 
 
 from redis import Redis
 
 
-from gn2.utility.tools import GN2_BASE_URL
+from gn2.utility.tools import get_setting
 from gn_libs.mysqldb import database_connection
 
 
@@ -38,11 +38,20 @@ class DatasetType:
             self.datasets = json.loads(data)
         else:
             # ZS: I don't think this should ever run unless Redis is
-            # emptied
+            # emptied.
+            #
+            # This used to fetch its own /api/v_pre1/gen_dropdown over HTTP,
+            # which needed a token exemption in the API's before_request hook --
+            # the only one in the whole API -- and, because it went through
+            # GN2_BASE_URL, a deployment whose GN2_BASE_URL pointed elsewhere
+            # (the container's default is http://genenetwork.org/) silently read
+            # *another* server's dataset structure, or timed out.  Call the
+            # generator in process instead: same data, no request, no exemption.
             try:
-                data = json.loads(requests.get(
-                    GN2_BASE_URL + "/api/v_pre1/gen_dropdown",
-                    timeout=5).content)
+                # Imported here: gn2.wqflask pulls in the data-set classes.
+                from gn2.wqflask.api.gen_menu import gen_dropdown_json
+                with database_connection(get_setting("SQL_URI")) as conn:
+                    data = gen_dropdown_json(conn)
                 for _species in data['datasets']:
                     for group in data['datasets'][_species]:
                         for dataset_type in data['datasets'][_species][group]:
