@@ -39,3 +39,15 @@ python3 QTL_Reaper_v6.py --qtlreaper /path/to/qtlreaper dbconfig \
 The script prints its phase and progress to stdout (flushed), including when it
 is fetching probe rows, when it starts `qtlreaper`, and when it updates the
 database.
+
+To keep the intermediate `traits.tsv`, `output.tsv` and permutation files for
+debugging, pass a temporary directory:
+
+```bash
+python3 QTL_Reaper_v6.py --temp-dir /path/to/keep-temp dbconfig \
+    /gnshare/gn/web/genotypes/ 1234
+```
+
+Each freeze gets its own `qtlreaper-<freeze-id>-...` subdirectory under that
+path. The script leaves those directories for you to clean up. Without
+`--temp-dir`, it uses normal auto-cleaned temporary storage.
