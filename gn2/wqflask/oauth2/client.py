@@ -229,9 +229,9 @@ def __no_token__(_err) -> Left:
 def oauth2_request(
         method: str,
         uri_path: str,
-        data: dict = {},
+        data: Optional[dict] = None,
         jsonify_p: bool = False,
-        headers: dict = {"Content-Type": "application/json"},
+        headers: Optional[dict] = None,
         **kwargs
 ) -> Either:
     """Perform a HTTP request to the authorisation server."""
@@ -240,8 +240,8 @@ def oauth2_request(
             "HTTP method '{method.upper()}' is not supported")
     resp = getattr(oauth2_client(), method.lower())(
         urljoin(authserver_uri(), uri_path),
-        data=data,
-        headers=headers,
+        data=(data or {}),
+        headers=(headers or {"Content-Type": "application/json"}),
         timeout=kwargs.get("timeout", (9.13, 20)),
         **{key: val for key,val in kwargs.items() if key != "timeout"}
     )
