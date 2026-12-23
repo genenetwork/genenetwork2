@@ -159,7 +159,7 @@ def render_error_page(message, status_code=500, stack=None):
     except (AttributeError, ValueError):
         resp.status_code = 500
     if animation:
-        resp.set_cookie(message[:32], animation)
+        resp.set_cookie(message.replace("\n", " -- ").strip(), animation)
     return resp
 
 
