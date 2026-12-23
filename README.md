@@ -1,11 +1,8 @@
-[![DOI](https://zenodo.org/badge/5591/genenetwork/genenetwork2.svg)](https://zenodo.org/badge/latestdoi/5591/genenetwork/genenetwork2) [![JOSS](http://joss.theoj.org/papers/10.21105/joss.00025/status.svg)](http://joss.theoj.org/papers/10.21105/joss.00025)
-[![GeneNetwork2 CI
-badge](https://ci.genenetwork.org/badge/genenetwork2.svg)](https://ci.genenetwork.org/jobs/genenetwork2)
-
+[![JOSS](http://joss.theoj.org/papers/10.21105/joss.00025/status.svg)](http://joss.theoj.org/papers/10.21105/joss.00025)
 
 # GeneNetwork
 
-This repository contains the current source code for GeneNetwork (GN2) https://genenetwork.org/ (version 2). GN2 is a Web 2.0-style framework that includes data and computational tools for online genetics and genomic analysis of many different populations and many types of molecular, cellular, and physiological data. The system is used by scientists and clinicians in the field of precision health care and systems genetics. GN and its predecessors have been in operation since Jan 1994, making it one of the longest-lived web services in biomedical research (https://en.wikipedia.org/wiki/GeneNetwork, and see a partial list of publications using GN and its predecessor, WebQTL https://genenetwork.org/references/).
+This repository contains the current source code for GeneNetwork (GN2). GN2 is a Web 2.0-style framework that includes data and computational tools for online genetics and genomic analysis of many different populations and many types of molecular, cellular, and physiological data. The system is used by scientists and clinicians in the field of precision health care and systems genetics. GN and its predecessors have been in operation since Jan 1994, making it one of the longest-lived web services in biomedical research (https://en.wikipedia.org/wiki/GeneNetwork, and see a partial list of publications using GN and its predecessor, WebQTL https://genenetwork.org/references/).
 
 ## Install
 
@@ -28,26 +25,13 @@ For development GN2 has a room on matrix. Ask us for an invitation.
 
 ## Installing development snapshots with Guix
 
-The Genenetwork repository can be used as a Guix “channel”.  To do that, change
-~/.config/guix/channels.scm along these lines:
-
-  (append (list (channel
-                 (name 'genenetwork2)
-                 (url "https://github.com/genenetwork/genenetwork2.git")))
-   %default-channels)
-
-  Once that is done, run ‘guix pull’.  This will give you additional ‘genenetwork2’
-  packages with higher version numbers:
-
-    guix package -A genenetwork2
-
-    You can then install it with ‘guix install genenetwork2’ or similar.
+GeneNetwork is developed and deplojed using Guix packages. See
+https://git.genenetwork.org/.
 
 ## License
 
 The GeneNetwork2 source code is released under the Affero General
-Public License 3 (AGPLv3). See [LICENSE.txt](LICENSE.txt).
-
+Public License 3 (AGPLv3). See [LICENSE.txt](LICENSE.txt)
 
 ## More information
 
@@ -61,6 +45,6 @@ GeneNetwork was published in the Journal of Open Source Software as 'GeneNetwork
 
 ## Contact
 
-E-mail: pjotr.public729@thebird.nl
-
-Code and primary web service managed by Drs. Robert W. Williams and Pjotr Prins at the University of Tennessee Health Science Center, Memphis TN, USA.
+GeneNetwork is a free and open source software inititiave with many
+contributors across the world.
+The primary live web service at https://genenetwork.org/ is managed by Drs. Robert W. Williams and Pjotr Prins at the University of Tennessee Health Science Center, Memphis TN, USA.
