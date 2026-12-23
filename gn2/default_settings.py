@@ -118,6 +118,7 @@ BRAND = {
     "css": [],                                      # extra stylesheets, loaded last
     "footer_html": None,                            # None = the template's own text
     "contact": None,
+    "url": None,          # the brand's own site; the mark links to it if set
 }
 WEBSERVER_DEPLOY = None     # Deployment specifics (nyi)
 WEBSERVER_URL = "http://localhost:" + str(SERVER_PORT) + "/" # external URL

@@ -22,3 +22,4 @@ FAVICON = "/brand/pwani-university-logo1.png"   # the university mark, same file
 CSS = ["/brand/pwani.css"]
 FOOTER_HTML = None
 CONTACT = None
+URL = "https://pu.ac.ke/"    # clicking the mark goes to the university

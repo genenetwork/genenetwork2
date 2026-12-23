@@ -19,7 +19,9 @@
 {{ flash_me() }}
 <div class="container-fluid gn-idx-container">
     {% if brand.logo %}
+    {% if brand.url %}<a href="{{ brand.url }}" target="_blank" rel="noopener">{% endif %}
     <img class="gn-index-brand-logo" src="{{ brand.logo }}" alt="{{ brand.title }}">
+    {% if brand.url %}</a>{% endif %}
     {% endif %}
     {% if anon_collections | length > 0 %}
     <div class="panel panel-warning">
