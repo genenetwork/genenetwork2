@@ -4,11 +4,13 @@ import string
 import random
 import json
 import re
+import subprocess
 
 from gn2.base import webqtlConfig
 from gn2.base.trait import GeneralTrait
 from gn2.base.data_set import create_dataset
 from gn2.utility.tools import flat_files, REAPER_COMMAND, TEMPDIR
+from gn2.wqflask.marker_regression.rqtl_mapping import RQTLError
 
 
 def run_reaper(this_trait, this_dataset, samples, vals, json_data, num_perm, boot_check, num_bootstrap, do_control, control_marker, manhattan_plot, first_run=True, output_files=None, geno_file=None):
@@ -43,14 +45,25 @@ def run_reaper(this_trait, this_dataset, samples, vals, json_data, num_perm, boo
             opt_list.append(f"--n_bootstrap {str(num_bootstrap)}")
             opt_list.append(
                 f"--bootstrap_output {webqtlConfig.GENERATED_IMAGE_DIR}{bootstrap_filename}.txt")
+        # qtlreaper creates its permutations file unconditionally, even with no
+        # permutations requested.  Its default is the *relative* path
+        # "permutations_output.txt", i.e. one in whatever directory the web app
+        # happens to be in -- a store directory, which is read-only, so every
+        # run died with "Error creating permutations output file:
+        # Os { code: 13, kind: PermissionDenied }" and the mapping reported only
+        # "returned no results".  Name a writable file every time.
         if num_perm > 0:
             permu_filename = ("{this_dataset.group.name}_PERM_"
                               + ''.join(random.choice(string.ascii_uppercase
                                                       + string.digits) for _ in range(6))
                               )
+            permu_output_path = (f"{webqtlConfig.GENERATED_IMAGE_DIR}"
+                                 f"{permu_filename}.txt")
             opt_list.append("-n " + str(num_perm))
-            opt_list.append(
-                "--permu_output " + webqtlConfig.GENERATED_IMAGE_DIR + permu_filename + ".txt")
+        else:
+            permu_output_path = (f"{TEMPDIR}/gn2/{output_filename}"
+                                 "_permutations.txt")
+        opt_list.append("--permu_output " + permu_output_path)
         if control_marker != "" and do_control == "true":
             opt_list.append("-c " + control_marker)
         if manhattan_plot != True:
@@ -64,7 +77,7 @@ def run_reaper(this_trait, this_dataset, samples, vals, json_data, num_perm, boo
                               opt_list),
                               webqtlConfig.GENERATED_IMAGE_DIR,
                               output_filename))
-        os.system(reaper_command)
+        run_reaper_command(reaper_command)
     else:
         output_filename, permu_filename, bootstrap_filename = output_files
 
@@ -79,6 +92,31 @@ def run_reaper(this_trait, this_dataset, samples, vals, json_data, num_perm, boo
 
     return (marker_obs, permu_vals, suggestive, significant, bootstrap_vals,
             [output_filename, permu_filename, bootstrap_filename])
+
+
+def run_reaper_command(reaper_command):
+    """Run one qtlreaper command and refuse to continue if it failed.
+
+    os.system() threw the tool's output at the server log and returned a status
+    nobody looked at, so a mapping that never ran reported "returned no results"
+    and nothing else.  Keep the tool's own words for the error page.
+    """
+    completed = subprocess.run(reaper_command, shell=True, capture_output=True,
+                               text=True, check=False,
+                               cwd=f"{TEMPDIR}/gn2")
+    output = f"{completed.stdout or ''}{completed.stderr or ''}".strip()
+    if completed.returncode != 0:
+        # Rust's panic backtrace ("note: run with `RUST_BACKTRACE=1`") tells the
+        # reader nothing; the panic message above it does.
+        summary = "\n".join(
+            line for line in output.splitlines()
+            if not line.startswith("note: run with")
+            and not line.startswith("stack backtrace"))
+        raise RQTLError(
+            (f"QTLReaper failed (exit status {completed.returncode}): "
+             f"{summary[-1200:] or 'it printed nothing'}"),
+            500)
+    return output
 
 
 def gen_pheno_txt_file(samples, vals, trait_filename):

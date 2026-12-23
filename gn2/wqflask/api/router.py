@@ -31,21 +31,14 @@ version = "pre1"
 
 # The API answers questions about genotypes, phenotypes and traits; it wants a
 # GeneNetwork token before it answers any of them.  A before_request hook rather
-# than 35 decorators, and it covers every /api/ route this app serves -- the
-# only ones exempt are the two GN2 calls itself (see below).
-API_TOKEN_EXEMPT = (
-    # datasettype.py fetches this when Redis has no dataset_structure; it is
-    # the server asking itself, and it has no token to send.
-    "/api/v_%s/gen_dropdown" % version,
-)
-
-
+# than 35 decorators, and it covers every /api/ route this app serves -- with no
+# exceptions.  The one that used to exist (gen_dropdown, for datasettype.py's
+# call to itself) went away when that call became an in-process function call:
+# it had been answered 200 with 128634 bytes to anyone who asked.
 @app.before_request
 def api_requires_token():
-    """Require a GeneNetwork token for /api/ ... except for GN2's own calls."""
+    """Require a GeneNetwork token for everything under /api/."""
     if not request.path.startswith("/api/"):
-        return None
-    if request.path.rstrip("/") in API_TOKEN_EXEMPT:
         return None
     return require_gn_token()
 

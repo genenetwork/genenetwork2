@@ -2852,7 +2852,11 @@ class DisplayMappingResults:
                 # fix the over limit LRS graph issue since genotype trait may give infinite LRS;
                 # for any lrs is over than 460(LRS max in this system), it will be reset to 460
 
-                yLRS = yZero - (item / LRS_LOD_Max) * LRSHeightThresh
+                # A "yLRS = yZero - (item / LRS_LOD_Max) * LRSHeightThresh"
+                # used to sit here.  `item` is not defined in this function, so
+                # every QTLReaper interval plot died with UnboundLocalError
+                # before drawing anything, and the value was never used: the
+                # LRS coordinate is Yc, computed from qtlresult just below.
 
                 if 'lrs_value' in qtlresult:
                     if self.LRS_LOD == "LOD" or self.LRS_LOD == "-logP":
