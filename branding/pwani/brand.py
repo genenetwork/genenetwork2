@@ -20,7 +20,13 @@ TAGLINE = "Pwani University, Kenya"
 LOGO = "/brand/pwani-university-logo1.png"   # from pu.ac.ke
 FAVICON = "/brand/pwani-university-logo1.png"   # the university mark, same file
 CSS = ["/brand/pwani.css"]
-FOOTER_HTML = None
+# The funding paragraph.  The repository's own text names UT CITG, NIGMS, NSF,
+# NIDA, NIA, NIAAA and NCI BIRN -- true of the UTHSC site, not of this one.  This
+# says only what is certain; replace it with the real support text when you have
+# it.
+FOOTER_HTML = (
+    "Pwani University GeneNetwork is hosted and operated by Pwani University, "
+    "Kenya, and runs the free software developed by the GeneNetwork project.")
 CONTACT = None
 URL = "https://pu.ac.ke/"    # clicking the mark goes to the university
 

@@ -359,6 +359,9 @@
                         <a href="/credits">colleagues</a>.
                     </p>
                     <br />
+                    {% if brand.footer_html %}
+                    <p>{{ brand.footer_html | safe }}</p>
+                    {% else %}
                     <p>GeneNetwork support from:</p>
                     <ul>
                         <li>
@@ -393,6 +396,7 @@
                             NCI <a href="https://www.birncommunity.org/">BIRN</a> (U24 RR021760),
                         </li>
                     </ul>
+                    {% endif %}
                     <p>
                         Published in
                         <a href="https://joss.theoj.org/papers/10.21105/joss.00025">Journal of Open Source Software (JOSS)</a>
