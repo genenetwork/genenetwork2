@@ -1,3 +1,7 @@
+# Copyright (C) 2019-2020, 2022, 2026 Zachary A. Sloan
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 from gn2.base import data_set
 from gn2.base.trait import create_trait, retrieve_sample_data
 

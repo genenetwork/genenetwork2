@@ -1,3 +1,12 @@
+# Copyright (C) 2012 Sam Ockman
+# Copyright (C) 2012-2016, 2018-2026 Zachary A. Sloan
+# Copyright (C) 2013 Lei Yan
+# Copyright (C) 2016, 2018, 2025 Pjotr Prins
+# Copyright (C) 2020-2022, 2025 Bonface Munyoki
+# Copyright (C) 2020 Udit Gulati
+# Copyright (C) 2022-2024, 2026 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 import uuid
 import logging
 from math import *

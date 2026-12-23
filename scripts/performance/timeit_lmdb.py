@@ -1,3 +1,5 @@
+# Copyright (C) 2023 Bonface Munyoki
+
 import sys
 import timeit
 

@@ -1,3 +1,6 @@
+# Copyright (C) 2020 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 """Test cases for some methods in user_session.py"""
 
 import unittest

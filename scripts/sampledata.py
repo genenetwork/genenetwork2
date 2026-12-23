@@ -1,3 +1,6 @@
+# Copyright (C) 2023 Bonface Munyoki
+# Copyright (C) 2023-2024 Frederick Muriuki Muriithi
+
 import json
 import os
 import sys

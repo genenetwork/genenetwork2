@@ -1,3 +1,10 @@
+# Copyright (C) 2013 Lei Yan
+# Copyright (C) 2013-2016, 2018 Zachary A. Sloan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2021-2022 Alexander Kabui
+# Copyright (C) 2023 Arun Isaac
+
 import collections
 
 from gn2.utility import Bunch

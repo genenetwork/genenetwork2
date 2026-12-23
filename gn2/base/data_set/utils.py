@@ -1,3 +1,7 @@
+# Copyright (C) 2022-2024 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023 Zachary A. Sloan
+
 "data_set package utilities"
 
 import datetime

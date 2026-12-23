@@ -1,3 +1,7 @@
+# Copyright (C) 2022-2024, 2026 Frederick Muriuki Muriithi
+# Copyright (C) 2022, 2025-2026 Zachary A. Sloan
+# Copyright (C) 2023 Arun Isaac
+
 "Dataset Group class ..."
 
 import os

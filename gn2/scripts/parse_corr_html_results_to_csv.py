@@ -1,3 +1,6 @@
+# Copyright (C) 2022-2023 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 import csv
 import sys
 import json

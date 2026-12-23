@@ -1,3 +1,7 @@
+# Copyright (C) 2020 Alexander Kabui
+# Copyright (C) 2021-2022, 2026 Zachary A. Sloan
+# Copyright (C) 2023 Arun Isaac
+
 import unittest
 from unittest import mock
 from gn2.wqflask.api.mapping import initialize_parameters

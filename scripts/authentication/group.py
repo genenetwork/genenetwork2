@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2021 Bonface Munyoki
+# Copyright (C) 2021 Zachary A. Sloan
+
 """A script for adding users to a specific group.
 
 Example:

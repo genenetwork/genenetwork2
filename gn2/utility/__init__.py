@@ -1,3 +1,11 @@
+# Copyright (C) 2012 Lei Yan
+# Copyright (C) 2012 Robert W. Williams
+# Copyright (C) 2012-2013 Sam Ockman
+# Copyright (C) 2012 Zachary A. Sloan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 from pprint import pformat as pf
 
 # Todo: Move these out of __init__

@@ -1,3 +1,6 @@
+# Copyright (C) 2024 Bonface Munyoki
+# Copyright (C) 2026 Frederick Muriuki Muriithi
+
 import requests
 
 from urllib.parse import urljoin

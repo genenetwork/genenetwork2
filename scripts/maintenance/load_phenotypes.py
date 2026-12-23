@@ -1,3 +1,7 @@
+# Copyright (C) 2018 Pjotr Prins
+# Copyright (C) 2020 Bonface Munyoki
+# Copyright (C) 2021 Arthur Centeno
+
 # Load Python3 environment with GN2 utilities:
 #
 #   source /usr/local/guix-profiles/gn-latest-20210512/etc/profile

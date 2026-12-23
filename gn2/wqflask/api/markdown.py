@@ -1,3 +1,10 @@
+# Copyright (C) 2020-2021, 2024-2025 Alexander Kabui
+# Copyright (C) 2020-2021, 2025 Bonface Munyoki
+# Copyright (C) 2021, 2024 Zachary A. Sloan
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2024, 2026 Frederick Muriuki Muriithi
+# Copyright (C) 2025 Pjotr Prins
+
 """Markdown routes
 
 Render pages from github, or if they are unavailable, look for it else where

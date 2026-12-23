@@ -1,3 +1,7 @@
+# Copyright (C) 2022 Bonface Munyoki
+# Copyright (C) 2022 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 import io
 import sys
 import pstats

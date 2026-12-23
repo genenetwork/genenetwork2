@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Zachary A. Sloan
+
 """Interval Analyst gene table generation.
 
 The "Interval Analyst" table on the mapping-results page lists the genes in

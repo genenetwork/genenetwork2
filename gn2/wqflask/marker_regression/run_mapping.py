@@ -1,3 +1,12 @@
+# Copyright (C) 2013-2026 Zachary A. Sloan
+# Copyright (C) 2015 Danny Arends
+# Copyright (C) 2015-2017, 2019 Pjotr Prins
+# Copyright (C) 2016 Lei Yan
+# Copyright (C) 2018, 2023-2024 Frederick Muriuki Muriithi
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2024-2025 Alexander Kabui
+
 from gn2.base.trait import GeneralTrait
 
 from pprint import pformat as pf

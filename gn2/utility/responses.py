@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Frederick Muriuki Muriithi
+
 """Utilities that act on responses before they are sent back."""
 from flask import Response, send_from_directory as flask_send_from_directory
 

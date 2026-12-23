@@ -1,3 +1,7 @@
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2021 Zachary A. Sloan
+# Copyright (C) 2023 Arun Isaac
+
 """Test cases for wqflask.api.gen_menu"""
 import unittest
 from unittest import mock

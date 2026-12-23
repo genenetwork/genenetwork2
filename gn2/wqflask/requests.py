@@ -1,3 +1,8 @@
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023 Frederick Muriuki Muriithi
+# Copyright (C) 2024 Alexander Kabui
+# Copyright (C) 2025 Bonface Munyoki
+
 """requests but with monads"""
 import requests
 from pymonad.either import Left, Right, Either

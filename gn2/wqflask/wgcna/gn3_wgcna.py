@@ -1,3 +1,6 @@
+# Copyright (C) 2021-2022 Alexander Kabui
+# Copyright (C) 2023 Arun Isaac
+
 """module contains code to consume gn3-wgcna api
 and process data to be rendered by datatables
 """

@@ -1,4 +1,8 @@
-# Copyright (C) University of Tennessee Health Science Center, Memphis, TN.
+# Copyright (C) 2019, 2023-2024 University of Tennessee Health Science Center, Memphis, TN.
+# Copyright (C) 2019, 2023 Zachary A. Sloan
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2024 Frederick Muriuki Muriithi
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License

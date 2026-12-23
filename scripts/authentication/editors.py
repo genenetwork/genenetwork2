@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2021 Bonface Munyoki
+
 """Manually add editors users"""
 import redis
 import json

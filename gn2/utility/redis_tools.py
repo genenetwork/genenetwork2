@@ -1,3 +1,7 @@
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2020-2022 Zachary A. Sloan
+# Copyright (C) 2023 Arun Isaac
+
 import uuid
 import simplejson as json
 import datetime

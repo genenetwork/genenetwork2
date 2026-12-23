@@ -1,3 +1,12 @@
+# Copyright (C) 2012 Sam Ockman
+# Copyright (C) 2012-2015, 2017 Zachary A. Sloan
+# Copyright (C) 2015 Artem Tarasov
+# Copyright (C) 2015 Danny Arends
+# Copyright (C) 2015-2019 Pjotr Prins
+# Copyright (C) 2020-2022, 2025 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2024 Frederick Muriuki Muriithi
+
 # Starts the webserver with the ./bin/genenetwork2 command
 #
 # This uses Werkzeug WSGI, see ./run_gunicorn.py for the alternative

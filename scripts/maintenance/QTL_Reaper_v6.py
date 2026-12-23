@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Copyright (C) 2018 Pjotr Prins
+# Copyright (C) 2020 Bonface Munyoki
+# Copyright (C) 2022, 2024, 2026 Frederick Muriuki Muriithi
+
 """Recompute QTLReaper LRS/additive values with rust-qtlreaper.
 
 This script keeps the database access in Python and delegates the regression

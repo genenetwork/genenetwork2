@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2022, 2026 Zachary A. Sloan
+# Copyright (C) 2023 Arun Isaac
+
 """A script that generates the genotype files for groups of individuals, using an existing strain genotype file as a basis
 
 Example commands:

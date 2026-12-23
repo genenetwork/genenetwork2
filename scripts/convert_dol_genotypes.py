@@ -1,3 +1,5 @@
+# Copyright (C) 2021 Zachary A. Sloan
+
 # This is just to convert the Rqtl2 format genotype files for DOL into a .geno file
 # Everything is hard-coded since I doubt this will be re-used and I just wanted to generate the file quickly
 

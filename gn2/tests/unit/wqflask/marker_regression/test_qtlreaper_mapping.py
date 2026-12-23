@@ -1,3 +1,7 @@
+# Copyright (C) 2020 Alexander Kabui
+# Copyright (C) 2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 import unittest
 from unittest import mock
 from gn2.wqflask.marker_regression.qtlreaper_mapping import gen_pheno_txt_file

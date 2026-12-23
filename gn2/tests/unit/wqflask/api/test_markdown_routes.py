@@ -1,3 +1,6 @@
+# Copyright (C) 2020-2021, 2023 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 """Test functions for wqflask/api/markdown.py"""
 
 import unittest

@@ -1,3 +1,9 @@
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2026 Frederick Muriuki Muriithi
+# Copyright (C) 2024 Bonface Munyoki
+# Copyright (C) 2024 John Nduli
+# Copyright (C) 2025 Zachary A. Sloan
+
 """UI utilities"""
 import logging
 

@@ -1,3 +1,8 @@
+# Copyright (C) 2022-2023 Alexander Kabui
+# Copyright (C) 2022-2025 Frederick Muriuki Muriithi
+# Copyright (C) 2022-2023, 2025-2026 Zachary A. Sloan
+# Copyright (C) 2023 Arun Isaac
+
 """module contains integration code for rust-gn3"""
 import json
 import logging

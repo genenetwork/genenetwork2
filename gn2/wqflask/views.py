@@ -1,3 +1,17 @@
+# Copyright (C) 2012-2013 Sam Ockman
+# Copyright (C) 2012-2026 Zachary A. Sloan
+# Copyright (C) 2013-2016 Lei Yan
+# Copyright (C) 2015 Artem Tarasov
+# Copyright (C) 2015-2016 Danny Arends
+# Copyright (C) 2016-2018, 2020, 2025 Pjotr Prins
+# Copyright (C) 2020-2025 Alexander Kabui
+# Copyright (C) 2020 Arthur Centeno
+# Copyright (C) 2020-2026 Bonface Munyoki
+# Copyright (C) 2020-2021 Udit Gulati
+# Copyright (C) 2022-2026 Frederick Muriuki Muriithi
+# Copyright (C) 2023-2024 Arun Isaac
+# Copyright (C) 2024 John Nduli
+
 """Main routing table for GN2"""
 import time
 import array

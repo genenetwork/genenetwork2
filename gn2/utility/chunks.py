@@ -1,3 +1,8 @@
+# Copyright (C) 2015-2016 Pjotr Prins
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2021 Jorge Gomez
+# Copyright (C) 2023 Arun Isaac
+
 import math
 
 

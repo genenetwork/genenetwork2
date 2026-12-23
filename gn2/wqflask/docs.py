@@ -1,3 +1,12 @@
+# Copyright (C) 2014 Lei Yan
+# Copyright (C) 2015 Artem Tarasov
+# Copyright (C) 2016, 2023 Pjotr Prins
+# Copyright (C) 2019-2020 Zachary A. Sloan
+# Copyright (C) 2020 Alexander Kabui
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2024 Frederick Muriuki Muriithi
+
 import codecs
 
 from flask import g

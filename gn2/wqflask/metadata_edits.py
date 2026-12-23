@@ -1,3 +1,8 @@
+# Copyright (C) 2021-2024 Bonface Munyoki
+# Copyright (C) 2022-2024, 2026 Frederick Muriuki Muriithi
+# Copyright (C) 2022-2026 Zachary A. Sloan
+# Copyright (C) 2023-2024 Arun Isaac
+
 import re
 import csv
 import datetime

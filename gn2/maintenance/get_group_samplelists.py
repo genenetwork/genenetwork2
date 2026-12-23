@@ -1,3 +1,8 @@
+# Copyright (C) 2013-2015, 2017-2019, 2026 Zachary A. Sloan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 import os
 import json
 import glob

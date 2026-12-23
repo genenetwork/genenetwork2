@@ -1,3 +1,7 @@
+# Copyright (C) 2022-2024 Frederick Muriuki Muriithi
+# Copyright (C) 2022 Zachary A. Sloan
+# Copyright (C) 2023 Arun Isaac
+
 "The data_set package ..."
 
 # builtins imports

@@ -1,3 +1,9 @@
+# Copyright (C) 2014, 2016, 2018-2020, 2022 Zachary A. Sloan
+# Copyright (C) 2015-2016, 2019 Pjotr Prins
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2022-2024 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 import string
 import os
 import random

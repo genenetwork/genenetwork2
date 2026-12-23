@@ -1,3 +1,7 @@
+# Copyright (C) 2019-2020, 2025 Zachary A. Sloan
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 class genotype:
     """
     Replacement for reaper.Dataset so we can remove qtlreaper use while still generating mapping output figure

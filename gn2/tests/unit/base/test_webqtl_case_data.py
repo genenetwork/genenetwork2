@@ -1,3 +1,6 @@
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 """Tests for wqflask/base/webqtlCaseData.py"""
 import unittest
 

@@ -1,3 +1,7 @@
+# Copyright (C) 2018 Pjotr Prins
+# Copyright (C) 2020 Bonface Munyoki
+# Copyright (C) 2022 Zachary A. Sloan
+
 import sys
 import re
 

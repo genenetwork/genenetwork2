@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Frederick Muriuki Muriithi
+
 """Tests for the QTLReaper maintenance script."""
 
 import importlib.util

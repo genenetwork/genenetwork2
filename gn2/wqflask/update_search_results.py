@@ -1,3 +1,10 @@
+# Copyright (C) 2015-2016 Lei Yan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2016 Zachary A. Sloan
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2024 Frederick Muriuki Muriithi
+
 import json
 
 from gn_libs.mysqldb import database_connection

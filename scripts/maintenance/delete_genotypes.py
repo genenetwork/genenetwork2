@@ -1,3 +1,6 @@
+# Copyright (C) 2018 Pjotr Prins
+# Copyright (C) 2020 Bonface Munyoki
+
 import sys
 import csv
 

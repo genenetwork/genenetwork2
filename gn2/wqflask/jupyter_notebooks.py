@@ -1,3 +1,8 @@
+# Copyright (C) 2021 Bonface Munyoki
+# Copyright (C) 2021, 2026 Frederick Muriuki Muriithi
+# Copyright (C) 2021-2022 Jorge Gomez
+# Copyright (C) 2023 Arun Isaac
+
 from flask import Blueprint
 
 from gn2.wqflask.flask_extensions import render_template

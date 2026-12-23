@@ -1,3 +1,6 @@
+# Copyright (C) 2022-2023 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 """Routes for the OAuth2 auth system in GN3"""
 from flask import Blueprint
 

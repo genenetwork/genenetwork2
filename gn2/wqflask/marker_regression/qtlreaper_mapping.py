@@ -1,3 +1,9 @@
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2016, 2018-2022, 2026 Zachary A. Sloan
+# Copyright (C) 2020 Alexander Kabui
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 import os
 import math
 import string

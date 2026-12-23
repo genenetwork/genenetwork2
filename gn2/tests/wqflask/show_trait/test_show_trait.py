@@ -1,3 +1,8 @@
+# Copyright (C) 2020 Alexander Kabui
+# Copyright (C) 2021-2022, 2024 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023 Zachary A. Sloan
+
 """test for wqflask/show_trait/test_show_trait.py"""
 import unittest
 import pytest

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Frederick Muriuki Muriithi
+
 """
 Here we customise some of the functions in flask for our particular use case.
 """

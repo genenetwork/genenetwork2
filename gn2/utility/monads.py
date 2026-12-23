@@ -1,3 +1,5 @@
+# Copyright (C) 2022-2023 Arun Isaac
+
 """Monadic utilities
 
 This module is a collection of monadic utilities for use in

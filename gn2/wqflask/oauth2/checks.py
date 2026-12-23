@@ -1,3 +1,8 @@
+# Copyright (C) 2022-2026 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2024 Alexander Kabui
+# Copyright (C) 2024-2025 Bonface Munyoki
+
 """Various checkers for OAuth2"""
 from functools import wraps
 from urllib.parse import urljoin

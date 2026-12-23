@@ -7,7 +7,8 @@
 
 # Where 1,4 are the PublishFreeze Id of the database that we want to calculate the LRS
 
-# Copyright (C) University of Tennessee Health Science Center, Memphis, TN.
+# Copyright (C) 2025 University of Tennessee Health Science Center, Memphis, TN.
+# Copyright (C) 2025 Pjotr Prins
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License 

@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Zachary A. Sloan
+
 """Track data (Gene Band / Homology Band / Haplotype Band) for the
 interactive d3 mapping figure.
 

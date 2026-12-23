@@ -1,4 +1,10 @@
 #!/usr/bin/env python
+# Copyright (C) 2012 Sam Ockman
+# Copyright (C) 2014, 2018 Zachary A. Sloan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 
 #  corestats.py (COREy STATS)
 #  Copyright (c) 2006-2007, Corey Goldberg (corey@goldb.org)

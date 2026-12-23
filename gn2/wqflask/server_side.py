@@ -1,3 +1,8 @@
+# Copyright (C) 2020-2021 Udit Gulati
+# Copyright (C) 2021 Bonface Munyoki
+# Copyright (C) 2021 Jorge Gomez
+# Copyright (C) 2023 Arun Isaac
+
 # handles server side table processing
 
 

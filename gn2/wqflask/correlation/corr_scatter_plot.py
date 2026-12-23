@@ -1,3 +1,9 @@
+# Copyright (C) 2013, 2017 Lei Yan
+# Copyright (C) 2014, 2016, 2018-2020, 2023-2024, 2026 Zachary A. Sloan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 import json
 import math
 

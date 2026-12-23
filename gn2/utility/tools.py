@@ -1,3 +1,10 @@
+# Copyright (C) 2015-2019 Pjotr Prins
+# Copyright (C) 2015, 2017, 2019-2021, 2025 Zachary A. Sloan
+# Copyright (C) 2018, 2022-2026 Frederick Muriuki Muriithi
+# Copyright (C) 2020-2021, 2023 Bonface Munyoki
+# Copyright (C) 2023-2024 Arun Isaac
+# Copyright (C) 2024 John Nduli
+
 # Tools/paths finder resolves external paths from settings and/or environment
 # variables
 

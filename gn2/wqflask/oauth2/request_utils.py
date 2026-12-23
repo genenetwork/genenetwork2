@@ -1,3 +1,9 @@
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2025 Frederick Muriuki Muriithi
+# Copyright (C) 2023, 2025 Zachary A. Sloan
+# Copyright (C) 2024-2025 Bonface Munyoki
+# Copyright (C) 2024 John Nduli
+
 """General request utilities"""
 from typing import Optional, Callable
 from urllib.parse import urljoin, urlparse

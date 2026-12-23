@@ -1,3 +1,11 @@
+# Copyright (C) 2016-2020, 2024-2025 Pjotr Prins
+# Copyright (C) 2018-2020 Zachary A. Sloan
+# Copyright (C) 2020 Arthur Centeno
+# Copyright (C) 2020-2021, 2023 Bonface Munyoki
+# Copyright (C) 2021-2026 Frederick Muriuki Muriithi
+# Copyright (C) 2022-2023 Arun Isaac
+# Copyright (C) 2024 John Nduli
+
 # Default settings file defines a single Flask process for the Python
 # webserver running in developer mode with limited console
 # output. Copy this file and run it from ./bin/genenetwork2 configfile

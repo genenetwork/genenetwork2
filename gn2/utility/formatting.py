@@ -1,3 +1,9 @@
+# Copyright (C) 2012-2013 Sam Ockman
+# Copyright (C) 2014 Zachary A. Sloan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 def numify(number, singular=None, plural=None):
     """Turn a number into a word if less than 13 and optionally add a singular or plural word
 

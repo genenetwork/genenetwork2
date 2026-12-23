@@ -1,3 +1,9 @@
+# Copyright (C) 2013 Lei Yan
+# Copyright (C) 2013-2014, 2018 Zachary A. Sloan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 def normalize_values(a_values, b_values):
     """
     Trim two lists of values to contain only the values they both share

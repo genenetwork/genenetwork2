@@ -1,3 +1,5 @@
+# Copyright (C) 2025 Frederick Muriuki Muriithi
+
 """Statistics utilities."""
 import math
 

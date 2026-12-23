@@ -1,3 +1,6 @@
+# Copyright (C) 2022 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 import pytest
 from gn2.base.mrna_assay_tissue_data import MrnaAssayTissueData
 

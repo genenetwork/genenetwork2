@@ -1,3 +1,6 @@
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023 Frederick Muriuki Muriithi
+
 """Custom JSON encoders"""
 from uuid import UUID
 from json import JSONEncoder

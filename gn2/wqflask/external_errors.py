@@ -1,3 +1,5 @@
+# Copyright (C) 2024 Frederick Muriuki Muriithi
+
 """Errors caused by calls to external services."""
 import traceback
 from uuid import uuid4

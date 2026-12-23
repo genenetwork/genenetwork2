@@ -1,3 +1,6 @@
+# Copyright (C) 2020 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 import unittest
 
 from gn2.base.GeneralObject import GeneralObject

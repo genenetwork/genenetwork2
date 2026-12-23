@@ -1,3 +1,9 @@
+# Copyright (C) 2016 Danny Arends
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2018 Zachary A. Sloan
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 # CTL analysis for GN2
 # Author / Maintainer: Danny Arends <Danny.Arends@gmail.com>
 

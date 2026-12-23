@@ -1,3 +1,10 @@
+# Copyright (C) 2015 Danny Arends
+# Copyright (C) 2015 Lei Yan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2016 Zachary A. Sloan
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 """
 WGCNA analysis for GN2
 

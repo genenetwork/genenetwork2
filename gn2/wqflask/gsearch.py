@@ -1,3 +1,12 @@
+# Copyright (C) 2015-2016 Lei Yan
+# Copyright (C) 2016, 2018 Pjotr Prins
+# Copyright (C) 2016, 2018-2023 Zachary A. Sloan
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2021 Udit Gulati
+# Copyright (C) 2022-2023 Arun Isaac
+# Copyright (C) 2022 Frederick Muriuki Muriithi
+# Copyright (C) 2024 John Nduli
+
 from urllib.parse import urlencode, urljoin
 
 from pymonad.maybe import Just, Maybe

@@ -1,3 +1,7 @@
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023 Bonface Munyoki
+# Copyright (C) 2023 Frederick Muriuki Muriithi
+
 """Checks to do before the application is started."""
 from typing import Tuple
 

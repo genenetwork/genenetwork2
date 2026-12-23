@@ -1,3 +1,5 @@
+# Copyright (C) 2023 Zachary A. Sloan
+
 # Created by Luis Del Mar for GeneNetwork.org
 # Email: ladelmar99@gmail.com
 # LinkedIn: https://www.linkedin.com/in/luis-del-mar/

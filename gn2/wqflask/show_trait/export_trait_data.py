@@ -1,3 +1,9 @@
+# Copyright (C) 2012, 2014, 2016, 2018-2020, 2022-2023, 2026 Zachary A. Sloan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020, 2022 Alexander Kabui
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 import datetime
 import simplejson as json
 

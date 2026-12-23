@@ -1,3 +1,6 @@
+# Copyright (C) 2022, 2026 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 import uuid
 from datetime import datetime
 

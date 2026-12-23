@@ -1,3 +1,11 @@
+# Copyright (C) 2012-2014, 2017-2024, 2026 Zachary A. Sloan
+# Copyright (C) 2015 Artem Tarasov
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020 Alexander Kabui
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2024 Frederick Muriuki Muriithi
+
 import re
 import itertools
 

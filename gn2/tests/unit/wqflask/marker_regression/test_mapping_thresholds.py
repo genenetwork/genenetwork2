@@ -1,3 +1,5 @@
+# Copyright (C) 2026 Zachary A. Sloan
+
 """Threshold normalisation for the mapping figure.
 
 The figure is rendered twice (1x and 2x) before the interactive payload is

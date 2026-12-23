@@ -1,3 +1,9 @@
+# Copyright (C) 2018-2020, 2022 Zachary A. Sloan
+# Copyright (C) 2019, 2022-2024 Frederick Muriuki Muriithi
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2020 Udit Gulati
+# Copyright (C) 2023 Arun Isaac
+
 import string
 from PIL import (Image)
 

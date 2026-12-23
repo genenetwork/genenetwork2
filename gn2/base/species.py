@@ -1,3 +1,9 @@
+# Copyright (C) 2012-2014, 2018, 2022 Zachary A. Sloan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2022 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 from dataclasses import dataclass
 from typing import Optional, Union
 from collections import OrderedDict

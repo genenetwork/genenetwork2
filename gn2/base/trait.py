@@ -1,3 +1,14 @@
+# Copyright (C) 2012-2013 Sam Ockman
+# Copyright (C) 2012-2026 Zachary A. Sloan
+# Copyright (C) 2013-2014, 2016 Lei Yan
+# Copyright (C) 2015 Artem Tarasov
+# Copyright (C) 2016, 2025 Pjotr Prins
+# Copyright (C) 2020-2022, 2025 Bonface Munyoki
+# Copyright (C) 2022 Alexander Kabui
+# Copyright (C) 2022-2024, 2026 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2024 John Nduli
+
 import logging
 import requests
 import multiprocessing

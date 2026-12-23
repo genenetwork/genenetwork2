@@ -1,3 +1,6 @@
+# Copyright (C) 2021 Arthur Centeno
+# Copyright (C) 2022 Frederick Muriuki Muriithi
+
 import re
 import configparser
 

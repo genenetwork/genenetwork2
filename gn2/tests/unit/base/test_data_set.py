@@ -1,3 +1,7 @@
+# Copyright (C) 2020-2022, 2024 Bonface Munyoki
+# Copyright (C) 2022 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 """Tests for wqflask/base/data_set.py"""
 
 import unittest

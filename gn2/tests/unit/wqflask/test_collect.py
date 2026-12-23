@@ -1,3 +1,7 @@
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023 Frederick Muriuki Muriithi
+
 """Test cases for some methods in collect.py"""
 
 import unittest

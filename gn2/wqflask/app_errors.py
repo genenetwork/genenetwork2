@@ -1,3 +1,6 @@
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2024, 2026 Frederick Muriuki Muriithi
+
 """Handle errors at the application's top-level"""
 import os
 import random

@@ -1,3 +1,5 @@
+# Copyright (C) 2022 Zachary A. Sloan
+
 # !/usr/bin/python3
 """This script use the nearest marker to the transcript as control, increasing permutation rounds according to the p-value"""
 

@@ -1,3 +1,6 @@
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2026 Frederick Muriuki Muriithi
+
 """Handle linking data to groups."""
 import sys
 import json

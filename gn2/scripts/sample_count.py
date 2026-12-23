@@ -1,3 +1,6 @@
+# Copyright (C) 2025 Frederick Muriuki Muriithi
+# Copyright (C) 2025 Zachary A. Sloan
+
 """
 Script to count rows in PublishData table corresponding to each PublishXRef entry
 and update the NSamples field in PublishXRef.

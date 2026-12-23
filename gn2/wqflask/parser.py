@@ -1,3 +1,8 @@
+# Copyright (C) 2012, 2014-2015, 2019, 2021-2022, 2024 Zachary A. Sloan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 """
 Parses search terms input by user
 

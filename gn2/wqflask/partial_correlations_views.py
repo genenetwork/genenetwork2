@@ -1,3 +1,6 @@
+# Copyright (C) 2021-2026 Frederick Muriuki Muriithi
+# Copyright (C) 2022-2023 Arun Isaac
+
 import json
 import math
 import logging

@@ -1,3 +1,5 @@
+# Copyright (C) 2024 Frederick Muriuki Muriithi
+
 """Debug utilities"""
 import logging
 from flask import current_app

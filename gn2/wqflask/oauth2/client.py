@@ -1,3 +1,7 @@
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2026 Frederick Muriuki Muriithi
+# Copyright (C) 2024 Bonface Munyoki
+
 """Common oauth2 client utilities."""
 import json
 import time

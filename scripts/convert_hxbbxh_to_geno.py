@@ -1,3 +1,5 @@
+# Copyright (C) 2023 Zachary A. Sloan
+
 import csv
 import os
 

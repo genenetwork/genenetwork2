@@ -1,3 +1,6 @@
+# Copyright (C) 2022 Alexander Kabui
+# Copyright (C) 2023 Arun Isaac
+
 import requests
 import itertools
 

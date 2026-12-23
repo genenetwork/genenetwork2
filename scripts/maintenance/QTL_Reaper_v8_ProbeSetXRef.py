@@ -1,3 +1,5 @@
+# Copyright (C) 2025 Pjotr Prins
+
 # Last Update by Zach on 8/11/2022 (adding conn.commit() for each loop)
 
 ####### To run this program do: python QTL_Reaper_v2.py 235

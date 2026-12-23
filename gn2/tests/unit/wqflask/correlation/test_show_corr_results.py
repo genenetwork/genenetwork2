@@ -1,3 +1,7 @@
+# Copyright (C) 2020-2021 Alexander Kabui
+# Copyright (C) 2022 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 import unittest
 from unittest import mock
 from gn2.wqflask.correlation.show_corr_results import get_header_fields

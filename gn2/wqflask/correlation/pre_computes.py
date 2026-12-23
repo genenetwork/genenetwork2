@@ -1,3 +1,8 @@
+# Copyright (C) 2021-2023, 2025 Alexander Kabui
+# Copyright (C) 2022 Frederick Muriuki Muriithi
+# Copyright (C) 2022, 2025-2026 Zachary A. Sloan
+# Copyright (C) 2023 Arun Isaac
+
 import csv
 import json
 import os

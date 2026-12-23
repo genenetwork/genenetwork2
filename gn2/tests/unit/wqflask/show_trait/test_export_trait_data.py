@@ -1,3 +1,7 @@
+# Copyright (C) 2020, 2022 Alexander Kabui
+# Copyright (C) 2020, 2023 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 import datetime
 import unittest
 from unittest import mock

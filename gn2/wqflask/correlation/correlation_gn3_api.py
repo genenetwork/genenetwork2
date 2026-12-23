@@ -1,3 +1,8 @@
+# Copyright (C) 2021, 2023 Alexander Kabui
+# Copyright (C) 2021-2022 Zachary A. Sloan
+# Copyright (C) 2022-2025 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 """module that calls the gn3 api's to do the correlation """
 import json
 import time

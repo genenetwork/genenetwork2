@@ -1,3 +1,7 @@
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2026 Frederick Muriuki Muriithi
+# Copyright (C) 2024 Alexander Kabui
+
 """Deal with user sessions"""
 from uuid import UUID, uuid4
 from datetime import datetime

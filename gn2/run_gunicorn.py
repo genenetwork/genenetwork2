@@ -1,3 +1,8 @@
+# Copyright (C) 2018 Pjotr Prins
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023, 2025 Frederick Muriuki Muriithi
+
 # Run with gunicorn, see ./bin/genenetwork2 for an example
 #
 # Run standalone with

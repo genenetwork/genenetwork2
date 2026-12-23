@@ -1,3 +1,6 @@
+# Copyright (C) 2022-2023, 2025 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 """Compute the correlations."""
 
 import sys

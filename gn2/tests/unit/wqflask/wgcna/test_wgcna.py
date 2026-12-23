@@ -1,3 +1,6 @@
+# Copyright (C) 2021 Alexander Kabui
+# Copyright (C) 2023 Arun Isaac
+
 
 """module contains for processing gn3 wgcna data"""
 from unittest import TestCase

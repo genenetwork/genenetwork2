@@ -1,3 +1,8 @@
+# Copyright (C) 2019-2022, 2024, 2026 Zachary A. Sloan
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2022-2024 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 # GN2 API
 
 import os

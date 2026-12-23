@@ -1,4 +1,8 @@
 #!/usr/bin/python
+# Copyright (C) 2017-2018 Zachary A. Sloan
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 
 """
 Generate relatedness matrix files for GEMMA from BIMBAM genotype/phenotype files

@@ -1,3 +1,8 @@
+# Copyright (C) 2016, 2018-2023, 2025-2026 Zachary A. Sloan
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2021 Pjotr Prins
+# Copyright (C) 2023 Arun Isaac
+
 import csv
 import datetime
 import io

@@ -1,3 +1,12 @@
+# Copyright (C) 2012-2013 Sam Ockman
+# Copyright (C) 2012, 2014, 2019-2021, 2024-2025 Zachary A. Sloan
+# Copyright (C) 2015 Danny Arends
+# Copyright (C) 2016, 2018 Pjotr Prins
+# Copyright (C) 2020-2021, 2024 Alexander Kabui
+# Copyright (C) 2020-2021, 2024-2025 Bonface Munyoki
+# Copyright (C) 2021-2026 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 """Entry point for flask app"""
 # pylint: disable=C0413,E0611
 import os

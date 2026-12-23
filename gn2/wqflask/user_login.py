@@ -1,3 +1,8 @@
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2020-2021 Zachary A. Sloan
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2026 Frederick Muriuki Muriithi
+
 import os
 import hashlib
 import datetime

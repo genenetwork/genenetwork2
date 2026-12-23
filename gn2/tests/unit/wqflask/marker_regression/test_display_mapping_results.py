@@ -1,3 +1,7 @@
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2026 Zachary A. Sloan
+
 import unittest
 
 from gn2.wqflask.marker_regression.display_mapping_results import (

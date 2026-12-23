@@ -1,3 +1,8 @@
+# Copyright (C) 2019-2020, 2026 Zachary A. Sloan
+# Copyright (C) 2020-2023 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023-2024 Frederick Muriuki Muriithi
+
 import collections
 import scipy
 import numpy

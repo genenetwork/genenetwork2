@@ -1,3 +1,6 @@
+# Copyright (C) 2022 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 """Mapping Exception classes."""
 
 class NoMappingResultsError(Exception):

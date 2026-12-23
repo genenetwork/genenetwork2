@@ -1,3 +1,8 @@
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2023 Frederick Muriuki Muriithi
+# Copyright (C) 2024 Bonface Munyoki
+# Copyright (C) 2025 Zachary A. Sloan
+
 """Functions for collections."""
 from .session import session_info
 from .client import user_logged_in

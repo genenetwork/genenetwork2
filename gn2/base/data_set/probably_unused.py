@@ -1,3 +1,6 @@
+# Copyright (C) 2022-2024 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 "Functions that are probably unused in the code"
 
 import pickle as pickle

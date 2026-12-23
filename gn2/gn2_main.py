@@ -1,3 +1,6 @@
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2024 Zachary A. Sloan
+
 """Main application entry point."""
 
 from gn2.wqflask import app

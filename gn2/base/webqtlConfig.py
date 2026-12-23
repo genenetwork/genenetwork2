@@ -1,3 +1,11 @@
+# Copyright (C) 2012 Sam Ockman
+# Copyright (C) 2013, 2015-2024, 2026 Zachary A. Sloan
+# Copyright (C) 2015 Danny Arends
+# Copyright (C) 2016-2018, 2020 Pjotr Prins
+# Copyright (C) 2021 Bonface Munyoki
+# Copyright (C) 2022 Alexander Kabui
+# Copyright (C) 2023 Arun Isaac
+
 # '
 #      Environment Variables - public
 #

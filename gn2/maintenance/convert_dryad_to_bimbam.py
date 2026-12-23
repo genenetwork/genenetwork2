@@ -1,4 +1,8 @@
 #!/usr/bin/python
+# Copyright (C) 2018 Zachary A. Sloan
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 
 """
 Convert data dryad files to a BIMBAM _geno and _snps file

@@ -1,3 +1,10 @@
+# Copyright (C) 2013 Sam Ockman
+# Copyright (C) 2014, 2021 Zachary A. Sloan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020-2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2025 Frederick Muriuki Muriithi
+
 import hmac
 import hashlib
 

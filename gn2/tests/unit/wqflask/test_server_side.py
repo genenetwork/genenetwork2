@@ -1,3 +1,7 @@
+# Copyright (C) 2021 Bonface Munyoki
+# Copyright (C) 2021 Udit Gulati
+# Copyright (C) 2023 Arun Isaac
+
 import unittest
 
 from gn2.wqflask.server_side import ServerSideTable

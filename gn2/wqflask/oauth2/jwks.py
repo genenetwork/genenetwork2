@@ -1,3 +1,5 @@
+# Copyright (C) 2024 Frederick Muriuki Muriithi
+
 """Utilities dealing with JSON Web Keys (JWK)"""
 import os
 from pathlib import Path

@@ -1,3 +1,6 @@
+# Copyright (C) 2020 Alexander Kabui
+# Copyright (C) 2023 Arun Isaac
+
 import unittest
 from gn2.utility.type_checking import is_float
 from gn2.utility.type_checking import is_int

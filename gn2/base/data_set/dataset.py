@@ -1,3 +1,8 @@
+# Copyright (C) 2022 Bonface Munyoki
+# Copyright (C) 2022-2024 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2024 Zachary A. Sloan
+
 "Base Dataset class ..."
 
 import math

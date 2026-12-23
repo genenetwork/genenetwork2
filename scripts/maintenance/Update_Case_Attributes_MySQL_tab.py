@@ -1,4 +1,8 @@
 #!/usr/bin/python2
+# Copyright (C) 2018 Pjotr Prins
+# Copyright (C) 2020 Bonface Munyoki
+# Copyright (C) 2022 Frederick Muriuki Muriithi
+
 ########################################################################
 # Last Updated Apr 11, 2016 By Arthur and Zach
 ########################################################################

@@ -1,3 +1,7 @@
+# Copyright (C) 2021 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2024 Frederick Muriuki Muriithi
+
 """Test cases for wqflask/resource_manager.py"""
 import json
 import unittest

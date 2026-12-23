@@ -1,3 +1,12 @@
+# Copyright (C) 2012 Sam Ockman
+# Copyright (C) 2012-2026 Zachary A. Sloan
+# Copyright (C) 2015 Artem Tarasov
+# Copyright (C) 2016 Lei Yan
+# Copyright (C) 2016 Pjotr Prins
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2022-2024 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 from typing import Dict, List
 
 import string

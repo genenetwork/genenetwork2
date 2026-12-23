@@ -1,4 +1,8 @@
 #! /usr/bin/env python3
+# Copyright (C) 2025 Alexander Kabui
+# Copyright (C) 2025 Bonface Munyoki
+# Copyright (C) 2026 Zachary A. Sloan
+
 
 """This script file reads all Probeset Dataset and caches the data in
 the CACHEDIR.

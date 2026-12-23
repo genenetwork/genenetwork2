@@ -1,3 +1,6 @@
+# Copyright (C) 2020 Bonface Munyoki
+# Copyright (C) 2023 Arun Isaac
+
 """Test hmac utility functions"""
 
 import unittest

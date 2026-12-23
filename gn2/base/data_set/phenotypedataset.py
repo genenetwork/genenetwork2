@@ -1,3 +1,6 @@
+# Copyright (C) 2022-2024 Frederick Muriuki Muriithi
+# Copyright (C) 2023 Arun Isaac
+
 "PhenotypeDataSet class ..."
 
 from .dataset import DataSet

@@ -1,3 +1,9 @@
+# Copyright (C) 2019-2021 Zachary A. Sloan
+# Copyright (C) 2020-2022 Bonface Munyoki
+# Copyright (C) 2021 Pjotr Prins
+# Copyright (C) 2023 Arun Isaac
+# Copyright (C) 2026 Frederick Muriuki Muriithi
+
 from gn3.db.species import get_all_species
 
 def gen_dropdown_json(conn):
