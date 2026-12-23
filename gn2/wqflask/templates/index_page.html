@@ -317,65 +317,22 @@
                 <div class="page-header">
                     <h2>Links</h2>
                 </div>
+                {# The link groups are data (LINKS_DEFAULT in default_settings.py,
+                   merged per group with the brand's own LINKS): a site says which
+                   sites it belongs to instead of inheriting another site's note. #}
+                {% for key in brand.links_order %}
+                {% set group = brand.links[key] %}
                 <ul>
-                    <li>Github</li>
+                    <li>{{ group.heading }}</li>
                     <ul>
+                        {% for item in group["items"] %}
                         <li>
-                            <a href="https://github.com/genenetwork/genenetwork2">GN2 Source Code</a>
+                            <a href="{{ item.url }}"{% if item.get("class") %} class="{{ item["class"] }}"{% endif %}>{{ item.label }}</a>{% if item.get("note") %} {{ item.note }}{% endif %}
                         </li>
-                        <li>
-                            <a href="https://github.com/genenetwork/genenetwork3">GN3 Source Code</a>
-                        </li>
-                        <li>
-                            <a href="https://github.com/genenetwork/sysmaintenance">System Maintenance Code</a>
-                        </li>
+                        {% endfor %}
                     </ul>
                 </ul>
-                <ul>
-                    <li>GeneNetwork 2</li>
-                    <ul>
-                        <li>
-                            <a href="https://genenetwork.org/">Main website</a> at UTHSC
-                        </li>
-                        <li>
-                            <a href="https://genenetwork.pu.ac.ke/">Mirror</a> at Pwani University
-                        </li>
-                    </ul>
-
-                </ul>
-                <ul>
-                    <li>GeneNetwork 1</li>
-                    <ul>
-                        <li>
-                            <a href="/gn1?feature=the%20GeneNetwork%201%20main%20website">No longer available</a>
-                        </li>
-                    </ul>
-                </ul>
-                <ul>
-                    <li>Affiliates</li>
-                    <ul>
-                        <li>
-                            <a href="https://systems-genetics.org/">Systems Genetics</a> at EPFL
-                        </li>
-                        <li>
-                            <a href="https://www.geneweaver.org/">GeneWeaver</a> at Jackson Laboratory
-                        </li>
-                        <li>
-                            <a href="https://phenogen.org/">PhenoGen</a> at University of Colorado
-                        </li>
-                        <li>
-                            <a href="https://www.webgestalt.org/">WebGestalt</a> at Baylor
-                        </li>
-                    </ul>
-                </ul>
-                <ul>
-                    <li>GeneNetwork hosted portals</li>
-                    <ul>
-                        <li>
-                            <a href="https://genecup.org/">GeneCup: Mining PubMed for Gene Relationships using Custom Ontologies</a>
-                        </li>
-                    </ul>
-                </ul>
+                {% endfor %}
             </section>
         </div>
     </div>
