@@ -1592,11 +1592,11 @@ def mapping_results_page(hash_of_inputs=None):
                 mapping_run_time=total_time,
                 **result)
         else:
-            gn1_template_vars = display_mapping_results.DisplayMappingResults(result).__dict__
+            static_map_template_vars = display_mapping_results.DisplayMappingResults(result).__dict__
             return render_template(
                 "mapping_results.html",
                 mapping_run_time=total_time,
-                **gn1_template_vars)
+                **static_map_template_vars)
 
 
 @app.route("/cache_mapping_inputs", methods=('POST',))
