@@ -74,7 +74,7 @@ class RunMapping:
     def __init__(self, start_vars, temp_uuid, run_id=None):
         helper_functions.get_species_dataset_trait(self, start_vars)
 
-        # needed to pass temp_uuid to gn1 mapping code (marker_regression_gn1.py)
+        # temp_uuid identifies this run in the temporary file store
         self.temp_uuid = temp_uuid
 
         # Needed to zoom in or remap temp traits like PCA traits
@@ -184,7 +184,7 @@ class RunMapping:
         self.categorical_vars = []
         self.geno_db_exists = False
 
-        # ZS: This is passed to GN1 code for single chr mapping
+        # ZS: used for single-chromosome mapping
         self.selected_chr = -1
         if "selected_chr" in start_vars:
             # ZS: Needs to be -1 if showing full map; there's probably a better way to fix this

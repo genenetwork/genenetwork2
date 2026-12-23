@@ -586,18 +586,14 @@ class DisplayMappingResults:
         ################################################################
         # this form is used for opening Locus page or trait page, only available for genetic mapping
         if showLocusForm:
-            hddn = {'FormID': 'showDatabase', 'ProbeSetID': '_', 'database': fd.RISet + \
-                    "Geno", 'CellID': '_', 'RISet': fd.RISet, 'incparentsf1': 'ON'}
-            hidden_inputs = ''.join(
-                f'<input type="hidden" name="{key}" value="{hddn[key]}">'
-                for key in hddn)
+            # Clicking a genetic-mapping figure used to POST a GN1 form
+            # (FormID=showDatabase) at /webqtl/<script>, a URL this application
+            # does not serve -- so the click landed on a 404.  The figure stays
+            # clickable, and the link explains where the locus page went.
             showLocusForm = (
-                f'<form action="{os.path.join(webqtlConfig.CGIDIR, webqtlConfig.SCRIPTFILE)}" '
-                f'enctype="multipart/form-data" name="{showLocusForm}" method="POST">'
-                f'<input type="hidden">'
-                f'{hidden_inputs}'
+                f'<a href="/gn1?feature=the%20GN1%20locus%20page" target="_blank">'
                 f'{intImg}'
-                f'</form>'
+                f'</a>'
             )
         else:
             showLocusForm = intImg

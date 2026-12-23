@@ -13,7 +13,7 @@ The recommended installation is with GNU Guix which allows you to deploy GN2 and
 
 ## Documentation
 
-User documentation can be found [here](https://genenetwork.org/help).  The architecture of the software stack is described [here](./doc/Architecture.org).  The database schema is (still) shared with GN1 and currently described [here](http://www.genenetwork.org/webqtl/main.py?FormID=schemaShowPage). Software documentation is being expanded in the [source code repository](https://github.com/genenetwork/genenetwork2/tree/master/doc).
+User documentation can be found [here](https://genenetwork.org/help).  The architecture of the software stack is described [here](./doc/Architecture.org).  The database schema, shared with the original GeneNetwork 1, is described in [doc/database.org](./doc/database.org). Software documentation is being expanded in the [source code repository](https://github.com/genenetwork/genenetwork2/tree/master/doc).
 
 ## Contributing
 

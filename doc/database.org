@@ -688,7 +688,7 @@ which gives us the datasets.
 
 GeneNetwork1 has a limited REST interface, if you do
 
-: curl "http://robot.genenetwork.org/webqtl/main.py?cmd=get&probeset=1443823_s_at&db=HC_M2_0606_P"
+: curl "https://genenetwork.org/api/v_pre1/trait_info/HC_M2_0606_P/1443823_s_at"   # needs a GeneNetwork token
 
 we get
 
