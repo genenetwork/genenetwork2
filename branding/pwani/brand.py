@@ -32,6 +32,18 @@ URL = "https://pu.ac.ke/"    # clicking the mark goes to the university
 
 # "This site is currently operated by ..." in the footer: the people who run this
 # mirror, not the list the repository carries.
+# The front page's link groups.  Only this one differs: a mirror says which site
+# it mirrors and which site it is, instead of inheriting "at UTHSC" from the
+# shipped list.  Everything else is inherited from default_settings.LINKS_DEFAULT.
+LINKS = {
+    "gn2": {"heading": "GeneNetwork 2", "items": [
+        {"label": "Upstream site", "url": "https://genenetwork.org/",
+         "note": "at UTHSC"},
+        {"label": "This site", "url": "https://genenetwork.pu.ac.ke/",
+         "note": "at Pwani University"},
+    ]},
+}
+
 OPERATORS = [
     "Bonface Munyoki",
     "Felix Lisso",
