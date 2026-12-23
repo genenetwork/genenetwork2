@@ -57,7 +57,7 @@ SQL_ALCHEMY_POOL_RECYCLE = 3600
 GN_SERVER_URL = "http://localhost:8880/api/" # REST API server
 GN_GUILE_SERVER_URL="http://localhost:8091/" # Guile API endpoint
 AUTH_SERVER_URL="http://localhost:8081/"
-GN2_BASE_URL = "http://genenetwork.org/" # to pick up REST API
+GN2_BASE_URL = "https://genenetwork.org/" # to pick up REST API
 GN2_BRANCH_URL = GN2_BASE_URL
 
 # ---- Flask configuration (see website)

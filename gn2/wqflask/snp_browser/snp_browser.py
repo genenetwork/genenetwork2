@@ -425,7 +425,7 @@ class SnpBrowser:
                 mb_formatted = "%2.6f" % mb
 
                 if snp_source == "Sanger/UCLA":
-                    source_url_1 = "http://www.sanger.ac.uk/resources/mouse/genomes/"
+                    source_url_1 = "https://www.sanger.ac.uk/resources/mouse/genomes/"
                     source_url_2 = "http://mouse.cs.ucla.edu/mousehapmap/beta/wellcome.html"
                     source_urls = [source_url_1, source_url_2]
                     self.empty_columns['snp_source'] = "true"
@@ -444,7 +444,7 @@ class SnpBrowser:
                         gene_id = gene_id_name_dict[gene[1]]
                         gene_link = webqtlConfig.NCBI_LOCUSID % gene_id
                     else:
-                        gene_link = "http://www.ncbi.nlm.nih.gov/entrez/query.fcgi?CMD=search&DB=gene&term=%s" % gene_name
+                        gene_link = "https://www.ncbi.nlm.nih.gov/entrez/query.fcgi?CMD=search&DB=gene&term=%s" % gene_name
 
                     self.empty_columns['gene_name'] = "true"
                 else:

@@ -12,13 +12,13 @@
 <table name="info_table" cellSpacing=0 cellPadding=5 width=100% border=0>
     <tr><td><b>Data Set:</b>  {{ info.info_file_title }} <!--<a href="/infoshare/manager/member-infofile-edit.html?GN_AccesionId=%s"><img src="/images/modify.gif" alt="modify this page" border="0" valign="middle"></a>--></td></tr>
     <tr><td><b>GN Accession:</b> GN{{ gn_accession_id }}</td></tr>
-    <tr><td><b>GEO Series:</b> <a href="http://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={{ info.geo_series }}" target="_blank">{{ info.geo_series }}</a></td></tr>
+    <tr><td><b>GEO Series:</b> <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={{ info.geo_series }}" target="_blank">{{ info.geo_series }}</a></td></tr>
     <tr><td><b>Title:</b> {{ info.publication_title }}</td></tr>
-    <tr><td><b>Organism:</b> <a href="http://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id={{ info.taxonomy_id }}" target="_blank">{{ info.menu_name }}</a></td></tr>
+    <tr><td><b>Organism:</b> <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?mode=Info&id={{ info.taxonomy_id }}" target="_blank">{{ info.menu_name }}</a></td></tr>
     <tr><td><b>Group:</b> {{ info.group_name }}</td></tr>
     <tr><td><b>Tissue:</b> {{ info.tissue_name }}</td></tr>
     <tr><td><b>Dataset Status:</b> {{ info.dataset_status_name }}</td></tr>
-    <tr><td><b>Platforms:</b> <a href="http://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={{ info.geo_platform }}" target="_blank">{{ info.gene_chip_name }}</a></td></tr>
+    <tr><td><b>Platforms:</b> <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc={{ info.geo_platform }}" target="_blank">{{ info.gene_chip_name }}</a></td></tr>
     <tr><td><b>Normalization:</b> {{ info.avg_method_name }}</td></tr>
 </table>
 </td>

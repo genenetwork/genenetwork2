@@ -29,7 +29,7 @@
                                 <th>PubMed IDs:</th>
                                 <td>
                                     {% for id in entry.pubmed_ids %}
-                                        <a href="http://www.ncbi.nlm.nih.gov/entrez/query.fcgi?cmd=Retrieve&db=PubMed&list_uids={{ id }}&dopt=Abstract">{{ id }}</a>&nbsp;
+                                        <a href="https://www.ncbi.nlm.nih.gov/entrez/query.fcgi?cmd=Retrieve&db=PubMed&list_uids={{ id }}&dopt=Abstract">{{ id }}</a>&nbsp;
                                     {% endfor %}
                                     {% if not entry.pubmed_ids %}Not Available{% endif %}
                                 </td>

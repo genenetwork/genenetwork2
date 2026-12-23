@@ -80,7 +80,7 @@ def get_export_metadata(trait_metadata):
     metadata = []
     if dataset.type == "Publish":
         metadata.append(["Phenotype ID:", display_name])
-        metadata.append(["Phenotype URL: ", "http://genenetwork.org/show_trait?trait_id=" + \
+        metadata.append(["Phenotype URL: ", "https://genenetwork.org/show_trait?trait_id=" + \
                          trait_id + "&dataset=" + dataset_name])
         metadata.append(["Group: ", dataset.group.name])
         metadata.append(
@@ -99,7 +99,7 @@ def get_export_metadata(trait_metadata):
             ["Dataset Link: ", "https://genenetwork.org/datasets/" + dataset.name])
     else:
         metadata.append(["Record ID: ", trait_id])
-        metadata.append(["Trait URL: ", "http://genenetwork.org/show_trait?trait_id=" + \
+        metadata.append(["Trait URL: ", "https://genenetwork.org/show_trait?trait_id=" + \
                          trait_id + "&dataset=" + dataset_name])
         if this_trait.symbol:
             metadata.append(["Symbol: ", this_trait.symbol])

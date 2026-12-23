@@ -692,10 +692,10 @@ window.MappingFigure = (function () {
         var ensSpecies = data.species === "rat"
             ? "Rattus_norvegicus" : "Mus_musculus";
         if (band === "ucsc") {
-            return "http://genome.ucsc.edu/cgi-bin/hgTracks?db=" + ucsc +
+            return "https://genome.ucsc.edu/cgi-bin/hgTracks?db=" + ucsc +
                 "&position=chr" + chr + ":" + s + "-" + e;
         }
-        return "http://www.ensembl.org/" + ensSpecies +
+        return "https://www.ensembl.org/" + ensSpecies +
             "/contigview?highlight=&chr=" + chr + "&vc_start=" + s +
             "&vc_end=" + e + "&x=35&y=12";
     }
@@ -1049,7 +1049,7 @@ window.MappingFigure = (function () {
     /* ---- Gene Band (mirrors drawGeneBand) ---- */
     function drawGeneTrack(g, xScale, chartW, yTop, genes, detail) {
         if (!genes || !genes.length) return;
-        var ncbi = "http://www.ncbi.nlm.nih.gov/gene?term=";
+        var ncbi = "https://www.ncbi.nlm.nih.gov/gene?term=";
         genes.forEach(function (gene, i) {
             var row = i % NUM_GENE_ROWS;
             var y = yTop + row * EACH_GENE_HEIGHT;
@@ -1145,7 +1145,7 @@ window.MappingFigure = (function () {
             var x0 = r[0], x1 = r[1];
             if (x1 - x0 < 0.5) return;
             var qs = toNum(h.query_start), qe = toNum(h.query_end);
-            var href = "http://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38" +
+            var href = "https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38" +
                 "&position=chr" + h.query_chr + ":" +
                 Math.round(qs * 1e6) + "-" + Math.round(qe * 1e6);
             var title = "hg38: Chr " + h.query_chr + " from " +

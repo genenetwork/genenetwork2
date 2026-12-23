@@ -95,7 +95,7 @@ def _mouse_rows(gene_col, diff_col=None, debug_links=True):
 
         if debug_links:
             gene_id_string = (
-                "http://www.ncbi.nlm.nih.gov/entrez/query.fcgi?db=gene&"
+                "https://www.ncbi.nlm.nih.gov/entrez/query.fcgi?db=gene&"
                 "cmd=Retrieve&dopt=Graphics&list_uids=%s" % the_go["GeneID"])
 
             if the_go["snpCount"]:
@@ -110,7 +110,7 @@ def _mouse_rows(gene_col, diff_col=None, debug_links=True):
                 snp_string = 0
 
             mouse_start_string = (
-                "http://genome.ucsc.edu/cgi-bin/hgTracks?clade=vertebrate&"
+                "https://genome.ucsc.edu/cgi-bin/hgTracks?clade=vertebrate&"
                 "org=Mouse&db=mm10&position=chr" + the_go["Chr"] + "%3A" +
                 str(int(the_go["TxStart"] * 1000000.0)) + "-" +
                 str(int(the_go["TxEnd"] * 1000000.0)) +
@@ -125,7 +125,7 @@ def _mouse_rows(gene_col, diff_col=None, debug_links=True):
                     human_start_display = "%0.6f" % human_start
                 human_chr = human.get("Chr")
                 human_start_string = (
-                    "http://genome.ucsc.edu/cgi-bin/hgTracks?"
+                    "https://genome.ucsc.edu/cgi-bin/hgTracks?"
                     "clade=vertebrate&org=Human&db=hg17&position=chr%s:%d-%d"
                     % (human_chr,
                        int(1000000 * (human.get("TxStart") or 0)),
@@ -187,7 +187,7 @@ def _rat_rows(gene_col):
 
         if the_go["GeneID"] != "":
             gene_symbol = make_link(
-                "http://www.ncbi.nlm.nih.gov/entrez/query.fcgi?db=gene&"
+                "https://www.ncbi.nlm.nih.gov/entrez/query.fcgi?db=gene&"
                 "cmd=Retrieve&dopt=Graphics&list_uids={}".format(
                     the_go["GeneID"]),
                 the_go["GeneSymbol"],

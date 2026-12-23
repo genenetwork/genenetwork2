@@ -61,8 +61,8 @@ def numify(number, singular=None, plural=None):
 def commify(n):
     """Add commas to an integer n.
 
-    See http://stackoverflow.com/questions/3909457/whats-the-easiest-way-to-add-commas-to-an-integer-in-python
-    But I (Sam) made some small changes based on http://www.grammarbook.com/numbers/numbers.asp
+    See https://stackoverflow.com/questions/3909457/whats-the-easiest-way-to-add-commas-to-an-integer-in-python
+    But I (Sam) made some small changes based on https://www.grammarbook.com/numbers/numbers.asp
 
     >>> commify(1)
     '1'

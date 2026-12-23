@@ -44,7 +44,7 @@ class DatasetType:
             # which needed a token exemption in the API's before_request hook --
             # the only one in the whole API -- and, because it went through
             # GN2_BASE_URL, a deployment whose GN2_BASE_URL pointed elsewhere
-            # (the container's default is http://genenetwork.org/) silently read
+            # (the container's default is https://genenetwork.org/) silently read
             # *another* server's dataset structure, or timed out.  Call the
             # generator in process instead: same data, no request, no exemption.
             try:

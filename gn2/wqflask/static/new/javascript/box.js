@@ -1,4 +1,4 @@
-//Taken from http://bl.ocks.org/mbostock/4061502
+//Taken from https://bl.ocks.org/mbostock/4061502
 
 (function() {
 
@@ -13,7 +13,7 @@ d3.box = function() {
       quartiles = boxQuartiles,
       tickFormat = null;
 
-  // For each small multiple…
+  // For each small multipleï¿½
   function box(g) {
     g.each(function(d, i) {
       console.log("d:", d)

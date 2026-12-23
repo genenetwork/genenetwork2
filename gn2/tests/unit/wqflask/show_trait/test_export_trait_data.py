@@ -50,7 +50,7 @@ class TestExportTraits(unittest.TestCase):
         })
 
         expected = [["Phenotype ID:", "1460303_at"],
-                    ["Phenotype URL: ", "http://genenetwork.org/show_trait?trait_id=1460303_at&dataset=HC_M2_0606_P"],
+                    ["Phenotype URL: ", "https://genenetwork.org/show_trait?trait_id=1460303_at&dataset=HC_M2_0606_P"],
                     ["Group: ", "C"],
                     ["Phenotype: ",
                         'nuclear receptor subfamily 3","group C"," member 1 (glucocorticoid receptor); distal 3\' UTR'],

@@ -1,4 +1,4 @@
 #+TITLE: Installing GeneNetwork services
 
-This information has moved to https://issues.genenetwork.org/topics/deploy/deployment
-and https://issues.genenetwork.org/topics/deploy/installation.
+This information has moved to https://github.com/genenetwork/gn-gemtext-threads/blob/main/topics/deploy/deployment.gmi
+and https://github.com/genenetwork/gn-gemtext-threads/blob/main/topics/deploy/installation..gmi

@@ -12,7 +12,7 @@
 
 {% block content %}
 
-{% set published_p = "http://rdf.ncbi.nlm.nih.gov/pubmed" in metadata.references.id %}
+{% set published_p = "https://rdf.ncbi.nlm.nih.gov/pubmed" in metadata.references.id %}
 
 <h1 class="page-header">
     Phenotype: {{ metadata.traitName }} ({{ metadata.abbreviation }})

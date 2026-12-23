@@ -62,9 +62,9 @@
                         <div class="row">
                             <div class="col-sm-12">
                                 {{ loop.index }}. {{ entry.get("comment") }}
-                                (<a href="http://www.ncbi.nlm.nih.gov/gene?cmd=Retrieve&dopt=Graphics&list_uids={{ entry.gene_id }}"
+                                (<a href="https://www.ncbi.nlm.nih.gov/gene?cmd=Retrieve&dopt=Graphics&list_uids={{ entry.gene_id }}"
    target="_blank">{{ entry.species }}</a>)
-                                (<a href="http://www.ncbi.nlm.nih.gov/entrez/query.fcgi?cmd=Retrieve&db=PubMed&list_uids={{ entry.pubmed_id }}&dopt=Abstract"
+                                (<a href="https://www.ncbi.nlm.nih.gov/entrez/query.fcgi?cmd=Retrieve&db=PubMed&list_uids={{ entry.pubmed_id }}&dopt=Abstract"
    target="_blank">PubMed</a>)
                             </div>
                         </div>

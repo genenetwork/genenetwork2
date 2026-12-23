@@ -1,5 +1,5 @@
 // Heavily influenced by Mike Bostock's Scatter Matrix example
-// http://mbostock.github.io/d3/talk/20111116/iris-splom.html
+// https://mbostock.github.io/d3/talk/20111116/iris-splom.html
 //
 
 /*

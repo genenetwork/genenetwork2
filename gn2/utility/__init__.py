@@ -16,7 +16,7 @@ class Bunch:
 class Struct:
     '''The recursive class for building and representing objects with.
 
-    From http://stackoverflow.com/a/6573827/1175849
+    From https://stackoverflow.com/a/6573827/1175849
 
     '''
 

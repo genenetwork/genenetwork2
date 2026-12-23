@@ -1536,7 +1536,7 @@ class DisplayMappingResults:
             fillColor = myColor
 
             TITLE = f"hg38: Chr {query_chr} from {query_start:.3f} to {query_end:.3f} Mb"
-            HREF = f"http://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=chr{query_chr}:{int(query_start * 1000000)}-{int(query_end * 1000000)}"
+            HREF = f"https://genome.ucsc.edu/cgi-bin/hgTracks?db=hg38&position=chr{query_chr}:{int(query_start * 1000000)}-{int(query_end * 1000000)}"
 
             # Draw Genes
             geneYLocation = yPaddingTop + \
@@ -1617,7 +1617,7 @@ class DisplayMappingResults:
         yPaddingTop = yTopOffset
 
         for gIndex, theGO in enumerate(self.geneCol):
-            geneNCBILink = 'http://www.ncbi.nlm.nih.gov/gene?term=%s'
+            geneNCBILink = 'https://www.ncbi.nlm.nih.gov/gene?term=%s'
             if self.dataset.group.species == "mouse":
                 exonStarts = []
                 exonEnds = []
@@ -2197,10 +2197,10 @@ class DisplayMappingResults:
                 UCSC_COORDS = "%d, %d, %d, %d" % (
                     xBrowse1, ucscPaddingTop, xBrowse2, (ucscPaddingTop + self.BAND_HEIGHT))
                 if self.dataset.group.species == "mouse":
-                    UCSC_HREF = "http://genome.ucsc.edu/cgi-bin/hgTracks?db=%s&position=chr%s:%d-%d&hgt.customText=%s/snp/chr%s" % (
+                    UCSC_HREF = "https://genome.ucsc.edu/cgi-bin/hgTracks?db=%s&position=chr%s:%d-%d&hgt.customText=%s/snp/chr%s" % (
                         self._ucscDb, self.selectedChr, max(0, calBase - flankingWidthInBases), calBase + flankingWidthInBases, webqtlConfig.PORTADDR, self.selectedChr)
                 else:
-                    UCSC_HREF = "http://genome.ucsc.edu/cgi-bin/hgTracks?db=%s&position=chr%s:%d-%d" % (
+                    UCSC_HREF = "https://genome.ucsc.edu/cgi-bin/hgTracks?db=%s&position=chr%s:%d-%d" % (
                         self._ucscDb, self.selectedChr, max(0, calBase - flankingWidthInBases), calBase + flankingWidthInBases)
                 UCSC_TITLE = "Click to view this section of the genome in the UCSC Genome Browser"
                 gifmap.append(
@@ -2220,10 +2220,10 @@ class DisplayMappingResults:
                 ENSEMBL_COORDS = "%d, %d, %d, %d" % (
                     xBrowse1, ensemblPaddingTop, xBrowse2, (ensemblPaddingTop + self.BAND_HEIGHT))
                 if self.dataset.group.species == "mouse":
-                    ENSEMBL_HREF = "http://www.ensembl.org/Mus_musculus/contigview?highlight=&chr=%s&vc_start=%d&vc_end=%d&x=35&y=12" % (
+                    ENSEMBL_HREF = "https://www.ensembl.org/Mus_musculus/contigview?highlight=&chr=%s&vc_start=%d&vc_end=%d&x=35&y=12" % (
                         self.selectedChr, max(0, calBase - flankingWidthInBases), calBase + flankingWidthInBases)
                 else:
-                    ENSEMBL_HREF = "http://www.ensembl.org/Rattus_norvegicus/contigview?chr=%s&start=%d&end=%d" % (
+                    ENSEMBL_HREF = "https://www.ensembl.org/Rattus_norvegicus/contigview?chr=%s&start=%d&end=%d" % (
                         self.selectedChr, max(0, calBase - flankingWidthInBases), calBase + flankingWidthInBases)
                 ENSEMBL_TITLE = "Click to view this section of the genome in the Ensembl Genome Browser"
                 gifmap.append(_make_area(coords=ENSEMBL_COORDS,
