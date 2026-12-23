@@ -10,6 +10,7 @@
 """Entry point for flask app"""
 # pylint: disable=C0413,E0611
 import os
+import re
 import sys
 import time
 import logging
@@ -113,6 +114,52 @@ app.jinja_env.globals.update(
     is_test_feature_enabled=app.config.get("TEST_FEATURE_SWITCH", False),
     debug_banner=app.config.get("DEBUG_BANNER", False),
     datetime=datetime)
+
+
+def __load_brand__():
+    """Return the brand dictionary for this deployment.
+
+    Starting point is BRAND in default_settings.py -- this repository's own
+    branding -- and a selected brand (WEBSERVER_BRANDING, a name, looked up under
+    WEBSERVER_BRANDING_DIR) overrides keys one by one.  Nothing here is a
+    template edit: a brand is configuration plus, optionally, a stylesheet and a
+    logo of its own.
+
+    A brand directory that does not exist, or a brand.py that cannot be read, is
+    a configuration error worth failing on at start-up rather than serving a
+    half-branded site.
+    """
+    brand = dict(app.config.get("BRAND") or {})
+    name = app.config.get("WEBSERVER_BRANDING")
+    if not name:
+        return brand
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", str(name)):
+        raise SystemExit(f"WEBSERVER_BRANDING={name!r} is not a plain name")
+    root = app.config.get("WEBSERVER_BRANDING_DIR")
+    if not root:
+        raise SystemExit(
+            "WEBSERVER_BRANDING is set but WEBSERVER_BRANDING_DIR is not: the "
+            "brand has nowhere to be read from")
+    source = Path(root) / str(name) / "brand.py"
+    if not source.is_file():
+        raise SystemExit(f"no brand file at {source}")
+    namespace = {}
+    exec(compile(source.read_text(), str(source), "exec"), namespace)
+    for key, value in namespace.items():
+        if key.isupper() and key in brand:
+            brand[key] = value
+    brand["name"] = str(name)
+    return brand
+
+
+BRAND = __load_brand__()
+app.config["BRAND"] = BRAND
+
+
+@app.context_processor
+def __inject_brand__():
+    """Make {{ brand.* }} available to every template."""
+    return {"brand": app.config["BRAND"]}
 
 
 # Registering blueprints

@@ -102,7 +102,23 @@ SMTP_PASSWORD = "UNKNOWN"
 # ---- Behavioural settings (defaults) note that logger and log levels can
 #      be overridden at the module level and with enviroment settings
 WEBSERVER_MODE = 'DEV'     # Python webserver mode (DEBUG|DEV|PROD)
-WEBSERVER_BRANDING = None   # Set the branding (nyi)
+WEBSERVER_BRANDING = None   # brand name; see BRAND below and WEBSERVER_BRANDING_DIR
+WEBSERVER_BRANDING_DIR = None   # directory holding one subdirectory per brand
+# The branding vocabulary.  Every template that shows a site name, a logo or the
+# funding text reads it from here, so a deployment is rebranded by setting
+# WEBSERVER_BRANDING (and pointing WEBSERVER_BRANDING_DIR at a directory with a
+# <name>/brand.py in it) rather than by editing templates.  The defaults are
+# what this repository shows when no brand is selected.
+BRAND = {
+    "name": None,                                   # None = the default brand
+    "title": "GeneNetwork",                         # <title> and the header
+    "tagline": None,
+    "logo": "/static/new/images/CITGLogo.png",      # header
+    "favicon": "/static/new/images/CITGLogo-CD.png",
+    "css": [],                                      # extra stylesheets, loaded last
+    "footer_html": None,                            # None = the template's own text
+    "contact": None,
+}
 WEBSERVER_DEPLOY = None     # Deployment specifics (nyi)
 WEBSERVER_URL = "http://localhost:" + str(SERVER_PORT) + "/" # external URL
 
