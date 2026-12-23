@@ -18,6 +18,9 @@
 {% block content %}
 {{ flash_me() }}
 <div class="container-fluid gn-idx-container">
+    {% if brand.logo %}
+    <img class="gn-index-brand-logo" src="{{ brand.logo }}" alt="{{ brand.title }}">
+    {% endif %}
     {% if anon_collections | length > 0 %}
     <div class="panel panel-warning">
         <div class="panel-heading">
@@ -331,6 +334,9 @@
                     <ul>
                         <li>
                             <a href="https://genenetwork.org/">Main website</a> at UTHSC
+                        </li>
+                        <li>
+                            <a href="https://genenetwork.pu.ac.ke/">Mirror</a> at Pwani University
                         </li>
                     </ul>
 
