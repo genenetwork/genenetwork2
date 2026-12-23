@@ -80,7 +80,14 @@ def authorisation_code():
 
         def __success__(token):
             session.set_user_token(token)
-            udets = user_details(True)
+            for attempt in range(3):
+                try:
+                    udets = user_details(True)
+                    break
+                except Exception:
+                    if attempt == 2:
+                        raise
+                    time.sleep(0.05 * (attempt + 1))
             session.set_user_details({
                 **udets,
                 "user_id": uuid.UUID(udets["user_id"]),
