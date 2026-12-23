@@ -23,3 +23,13 @@ CSS = ["/brand/pwani.css"]
 FOOTER_HTML = None
 CONTACT = None
 URL = "https://pu.ac.ke/"    # clicking the mark goes to the university
+
+# "This site is currently operated by ..." in the footer: the people who run this
+# mirror, not the list the repository carries.
+OPERATORS = [
+    "Bonface Munyoki",
+    "Felix Lisso",
+    "Johannes Medagbe",
+    "Alex Mwangi",
+    "Sammy Wambua",
+]

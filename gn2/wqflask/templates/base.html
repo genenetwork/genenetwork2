@@ -341,6 +341,9 @@
                     </p>
                     <p>
                         This site is currently operated by
+                        {% if brand.operators %}
+                        {{ brand.operators | join(", ") }}.
+                        {% else %}
                         <a href="mailto:rwilliams@uthsc.edu">Rob Williams</a>,
                         <a href="https://thebird.nl/">Pjotr Prins</a>,
                         <a href="https://www.senresearch.org">Saunak Sen</a>,
@@ -348,6 +351,7 @@
                         <a href="mailto:acenteno@uthsc.edu">Arthur Centeno</a>,
                         <a href="#">Frederick Muriithi</a>,
                         and <a href="mailto:bonfacemunyoki@gmail.com">Bonface Munyoki</a>.
+                        {% endif %}
                     </p>
                     <p>
                         Design and code by Pjotr Prins, Shelby Solomon, Zach Sloan, Arthur Centeno, Christan Fischer, Bonface Munyoki, Danny Arends, Arun Isaac, Alex Mwangi, Fred Muriithi, Sam Ockman, Lei Yan, Xiaodong Zhou, Christian Fernandez,
