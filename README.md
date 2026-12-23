@@ -18,7 +18,7 @@ User documentation can be found [here](https://genenetwork.org/help).  The archi
 ## Contributing
 
 Issues can be raised through
-[github](https://issues.genenetwork.org/).
+[github](https://github.com/genenetwork/gn-gemtext-threads).
 
 Contribute to GN2 source code by forking the
 [github repository](https://github.com/genenetwork/genenetwork2/) with

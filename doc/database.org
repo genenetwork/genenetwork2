@@ -2,7 +2,7 @@
 
 NOTE: an update of this document has moved to gemtext. See
 
-=> https://issues.genenetwork.org/search?query=database+and+architecture&type=all
+=> https://github.com/genenetwork/gn-gemtext-threads/search?q=database+and+architecture
 
 WARNING: This document contains information on the GN databases which
 will change over time. The GN database is currently MySQL based and,
