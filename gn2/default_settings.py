@@ -128,7 +128,7 @@ LINKS_DEFAULT = {
          "note": "at Jackson Laboratory"},
         {"label": "PhenoGen", "url": "https://phenogen.org/",
          "note": "at University of Colorado"},
-        {"label": "WebGestalt", "url": "http://www.webgestalt.org/",
+        {"label": "WebGestalt", "url": "https://www.webgestalt.org/",
          "note": "at Baylor"},
     ]},
     "portals": {"heading": "GeneNetwork hosted portals", "items": [
