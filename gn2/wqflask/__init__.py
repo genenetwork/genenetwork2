@@ -147,8 +147,10 @@ def __load_brand__():
     namespace = {}
     exec(compile(source.read_text(), str(source), "exec"), namespace)
     for key, value in namespace.items():
-        if key.isupper() and key in brand:
-            brand[key] = value
+        # brand.py is written in the conventional UPPERCASE (TITLE, LOGO, ...);
+        # the dictionary the templates read is lowercase.
+        if key.isupper() and key.lower() in brand:
+            brand[key.lower()] = value
     brand["name"] = str(name)
     return brand
 
