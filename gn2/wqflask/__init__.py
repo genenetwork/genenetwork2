@@ -155,7 +155,28 @@ def __load_brand__():
     return brand
 
 
-BRAND = __load_brand__()
+def __merge_links__(brand, links_default, links_order):
+    """Merge a brand's link groups over the shipped ones, per group.
+
+    A brand says only what differs -- {"gn2": {...}} replaces that group and
+    inherits the rest -- so a group added upstream still appears on a site that
+    overrides some other group.  Groups the brand adds appear after the shipped
+    ones, in the order they were written.
+    """
+    links = dict(links_default)
+    order = list(links_order)
+    for key, group in (brand.get("links") or {}).items():
+        links[key] = group
+        if key not in order:
+            order.append(key)
+    brand["links"] = links
+    brand["links_order"] = order
+    return brand
+
+
+BRAND = __merge_links__(__load_brand__(),
+                       app.config.get("LINKS_DEFAULT") or {},
+                       app.config.get("LINKS_ORDER") or [])
 app.config["BRAND"] = BRAND
 
 

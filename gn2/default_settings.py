@@ -99,6 +99,46 @@ SMTP_USERNAME = "UNKNOWN"
 SMTP_PASSWORD = "UNKNOWN"
 
 
+# The front page's link groups, as data.  A brand overrides the groups it wants
+# (``brand.py`` sets LINKS = {"gn2": {...}} and the rest are inherited); the keys
+# are only labels for the merge, and LINKS_ORDER fixes the order on the page.
+LINKS_DEFAULT = {
+    "github": {"heading": "Github", "items": [
+        {"label": "GN2 Source Code",
+         "url": "https://github.com/genenetwork/genenetwork2"},
+        {"label": "GN3 Source Code",
+         "url": "https://github.com/genenetwork/genenetwork3"},
+        {"label": "System Maintenance Code",
+         "url": "https://github.com/genenetwork/sysmaintenance"},
+    ]},
+    "gn2": {"heading": "GeneNetwork 2", "items": [
+        {"label": "Main website", "url": "https://genenetwork.org/",
+         "note": "at UTHSC"},
+        {"label": "Mirror", "url": "https://genenetwork.pu.ac.ke/",
+         "note": "at Pwani University"},
+    ]},
+    "gn1": {"heading": "GeneNetwork 1", "items": [
+        {"label": "No longer available",
+         "url": "/gn1?feature=the%20GeneNetwork%201%20main%20website"},
+    ]},
+    "affiliates": {"heading": "Affiliates", "items": [
+        {"label": "Systems Genetics", "url": "https://systems-genetics.org/",
+         "note": "at EPFL"},
+        {"label": "GeneWeaver", "url": "https://www.geneweaver.org/",
+         "note": "at Jackson Laboratory"},
+        {"label": "PhenoGen", "url": "https://phenogen.org/",
+         "note": "at University of Colorado"},
+        {"label": "WebGestalt", "url": "http://www.webgestalt.org/",
+         "note": "at Baylor"},
+    ]},
+    "portals": {"heading": "GeneNetwork hosted portals", "items": [
+        {"label": "GeneCup: Mining PubMed for Gene Relationships using Custom Ontologies",
+         "url": "https://genecup.org/"},
+    ]},
+}
+
+LINKS_ORDER = ["github", "gn2", "gn1", "affiliates", "portals"]
+
 # ---- Behavioural settings (defaults) note that logger and log levels can
 #      be overridden at the module level and with enviroment settings
 WEBSERVER_MODE = 'DEV'     # Python webserver mode (DEBUG|DEV|PROD)
