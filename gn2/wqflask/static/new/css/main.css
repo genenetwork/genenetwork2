@@ -109,3 +109,15 @@
     display: inline;
     margin-top: 0;
 }
+
+/* A brand's mark at the right end of the global search bar.  The bar is 100px
+   tall (gsearch.html); the mark sits inside it, clear of the search controls,
+   and only appears when a brand supplies one. */
+.gn-search-brand-logo {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    max-height: 72px;
+    max-width: 240px;
+}
