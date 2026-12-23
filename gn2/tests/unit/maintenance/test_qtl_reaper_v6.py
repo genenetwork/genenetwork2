@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+# pylint: disable=protected-access
+
 
 SCRIPT = Path(__file__).parents[4] / "scripts/maintenance/QTL_Reaper_v6.py"
 SPEC = importlib.util.spec_from_file_location("qtl_reaper_v6", SCRIPT)
@@ -158,3 +160,20 @@ def test_format_trait_value_normalises_numeric_types():
     assert qtl_reaper.format_trait_value(Decimal("2.5")) == "2.5"
     assert qtl_reaper.format_trait_value("not-a-number") == "NaN"
     assert qtl_reaper.format_trait_value(float("nan")) == "NaN"
+
+
+def test_work_directory_keeps_a_user_supplied_directory(tmp_path):
+    """Keep and expose the work directory when the caller supplies one."""
+    with qtl_reaper._work_directory(tmp_path, 7) as directory:
+        (directory / "traits.tsv").write_text("Trait\n", encoding="utf-8")
+        assert directory.parent == tmp_path
+    assert directory.exists()
+    assert (directory / "traits.tsv").read_text(encoding="utf-8") == "Trait\n"
+
+
+def test_work_directory_cleans_the_default_directory():
+    """Remove the default temporary directory on exit."""
+    with qtl_reaper._work_directory(None, 7) as directory:
+        path = directory
+        assert directory.exists()
+    assert not path.exists()
