@@ -161,6 +161,8 @@ BRAND = {
     "url": None,          # the brand's own site; the mark links to it if set
     "operators": None,    # names for "This site is currently operated by ...";
                           # None = the list the base template carries
+    "links": None,        # front-page link groups to override; merged per group
+                          # over LINKS_DEFAULT
 }
 WEBSERVER_DEPLOY = None     # Deployment specifics (nyi)
 WEBSERVER_URL = "http://localhost:" + str(SERVER_PORT) + "/" # external URL
