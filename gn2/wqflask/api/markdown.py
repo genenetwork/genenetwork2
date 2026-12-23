@@ -44,16 +44,57 @@ gn_docs_blueprint = Blueprint("gn_docs_blueprint", __name__)
 
 
 def fetch_raw_markdown(file_path):
+    """Return a page from the gn-docs repository: {"content": ..., ...}.
+
+    Three sources, in this order:
+
+    1. ``GN_DOCS_DIR``, a local checkout if the deployment has one.  This is what
+       a container uses: no network and no certificate bundle inside the image,
+       and a site can bring a docs tree of its own.
+    2. gn-guile's ``/edit``, which is how production serves these pages: it reads
+       the working branch of the deployment's checkout.
+    3. the raw file on GitHub, as a last resort.
+
+    Each attempt that fails says which source it was, so a 500 names the reason
+    instead of the bare traceback of whichever came last.
     """
-    This method fetches files from genenetwork:gn docs repo
-    """
-    from gn2.utility.tools import GN_GUILE_SERVER_URL # NOTE imported this here  to prevent cirular import error
+    from gn2.utility.tools import GN_GUILE_SERVER_URL, get_setting
+    import os
+
+    # get_setting, not os.environ: GN2 reads gn2.conf into app.config, it does
+    # not export it, so an environment lookup finds nothing in a deployment that
+    # sets GN_DOCS_DIR the way the others are set.
+    local = get_setting("GN_DOCS_DIR")
+    if local:
+        path = os.path.join(local, file_path)
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                return {"content": handle.read(), "file_path": file_path}
+        except OSError as exc:
+            last = f"{path}: {exc}"
+    else:
+        last = "GN_DOCS_DIR is not set"
+
     safe_query = urllib.parse.urlencode({"file_path": file_path})
-    # note hard coded path should become GN_GUILE_SERVER_URL
-    response = requests.get(
-        urljoin(GN_GUILE_SERVER_URL, f"edit?{safe_query}"))
-    response.raise_for_status()
-    return response.json()
+    try:
+        response = requests.get(
+            urljoin(GN_GUILE_SERVER_URL, f"edit?{safe_query}"), timeout=10)
+        response.raise_for_status()
+        return response.json()
+    except requests.RequestException as exc:
+        last = f"gn-guile at {GN_GUILE_SERVER_URL} ({exc.__class__.__name__})"
+
+    try:
+        response = requests.get(
+            "https://raw.githubusercontent.com/genenetwork/gn-docs/master/"
+            + file_path, timeout=10)
+        response.raise_for_status()
+        return {"content": response.text, "file_path": file_path}
+    except requests.RequestException as exc:
+        last = f"{last}; GitHub raw ({exc.__class__.__name__})"
+
+    raise RuntimeError(
+        f"cannot read {file_path} from the gn-docs repository: tried {last}")
 
 
 def render_markdown_as_html(content):
