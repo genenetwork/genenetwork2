@@ -91,7 +91,7 @@
                 </div>
               </div>
           </div>
-          <div id="gn1_map_options" class="col-xs-6" style="outline: 3px double #AAAAAA; padding: 10px; margin: 10px;">
+          <div id="static_map_options" class="col-xs-6" style="outline: 3px double #AAAAAA; padding: 10px; margin: 10px;">
             <div class="col-xs-8" style="padding: 0px;">
               <table>
                 <tr>
@@ -215,15 +215,14 @@
                 overflow-anchor: none;
             }
             /* The options above the figure (Chr, View, units, the track
-               checkboxes, ...) configure the server-rendered GN1 map, which
-               only changes on a full re-render. The interactive figure has
-               its own controls, so they are revealed only while the GN1 map
-               tab is the visible one (see the tab handler in the script
-               below). */
-            #gn1_map_options {
+               checkboxes, ...) configure the server-rendered map, which only
+               changes on a full re-render. The interactive figure has its own
+               controls, so they are revealed only while the static map tab is
+               the visible one (see the tab handler in the script below). */
+            #static_map_options {
                 display: none;
             }
-            #gn1_map_options.gn1-visible {
+            #static_map_options.static-visible {
                 display: block;
             }
         </style>
@@ -234,8 +233,8 @@
                 <a href="#interactive_map" data-toggle="tab" aria-expanded="true">Interactive Map</a>
             </li>
             {% endif %}
-            <li id="gn1_map_tab"{% if not mapping_data %} class="active"{% endif %}>
-              <a href="#gn1_map" data-toggle="tab" aria-expanded="true">GN1 Map</a>
+            <li id="static_map_tab"{% if not mapping_data %} class="active"{% endif %}>
+              <a href="#static_map" data-toggle="tab" aria-expanded="true">Static Map</a>
             </li>
             {% if mapping_method == "gemma" or mapping_method == "reaper" %}
             <li id="browser_tab">
@@ -244,7 +243,7 @@
             {% endif %}
           </ul>
           <div class="tab-content">
-            <div class="tab-pane{% if not mapping_data %} active{% endif %}" id="gn1_map">
+            <div class="tab-pane{% if not mapping_data %} active{% endif %}" id="static_map">
               <div class="qtlcharts">
                   {{ gifmap|safe }}
                   <img src="/generated/{{ filename }}.png" usemap="#WebQTLImageMap">
@@ -433,17 +432,17 @@
     <script language="javascript" type="text/javascript" src="/static/new/javascript/mapping_figure.js"></script>
     <script type="text/javascript">
         $(document).ready(function () {
-            /* The options above the figure configure the GN1 map only, so they
+            /* The options above the figure configure the static map only, so they
                follow the tabs rather than always being on screen. This is
-               wired up even without an interactive figure, so the GN1 map is
+               wired up even without an interactive figure, so the static map is
                never left without its controls. */
-            var gn1Options = $('div#gn1_map_options');
-            var syncGn1Options = function () {
+            var staticMapOptions = $('div#static_map_options');
+            var syncStaticMapOptions = function () {
                 var activePane = $('.tab-content .tab-pane.active').attr('id');
-                gn1Options.toggleClass('gn1-visible', activePane === 'gn1_map');
+                staticMapOptions.toggleClass('static-visible', activePane === 'static_map');
             };
-            syncGn1Options();
-            $(document).on('shown.bs.tab', '.nav-tabs a', syncGn1Options);
+            syncStaticMapOptions();
+            $(document).on('shown.bs.tab', '.nav-tabs a', syncStaticMapOptions);
 
             if (window.MappingFigure && window.mapping_data) {
                 /* ---- Chr + Mb-range controls for the interactive figure ---- */
