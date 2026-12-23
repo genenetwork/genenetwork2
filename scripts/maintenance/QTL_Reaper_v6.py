@@ -232,9 +232,28 @@ def _update_probe_xrefs(cursor, updates, batch_size):
             updates[start:start + batch_size])
 
 
+@contextlib.contextmanager
+def _work_directory(base_dir, freeze_id):
+    """Yield a per-freeze work directory.
+
+    Without ``base_dir`` this is a normal TemporaryDirectory that is removed on
+    exit. When the caller supplies a directory, the per-freeze subdirectory is
+    left behind for inspection.
+    """
+    prefix = f"qtlreaper-{freeze_id}-"
+    if base_dir is None:
+        with tempfile.TemporaryDirectory(prefix=prefix) as tmpdir:
+            yield Path(tmpdir)
+        return
+    base = Path(base_dir)
+    base.mkdir(parents=True, exist_ok=True)
+    yield Path(tempfile.mkdtemp(prefix=prefix, dir=str(base)))
+
+
 def run_qtl_reaper(# pylint: disable=[too-many-arguments,too-many-locals]
         db_config, genotype_dir, freeze_ids, *,
-        qtlreaper, min_strains=MIN_STRAINS, batch_size=1000):
+        qtlreaper, min_strains=MIN_STRAINS, batch_size=1000,
+        temp_dir=None):
     """Recompute and persist QTL results for the requested freezes."""
     print("Fetching InbredSet and freeze metadata...", flush=True)
     with dbconnection(**db_config) as conn:
@@ -269,8 +288,10 @@ def run_qtl_reaper(# pylint: disable=[too-many-arguments,too-many-locals]
             genotype_strains = read_genotype_strains(genotype_path)
             strain_cache[genotype_path] = genotype_strains
 
-        with tempfile.TemporaryDirectory(
-                prefix=f"qtlreaper-{freeze_id}-") as tmpdir:
+        with _work_directory(temp_dir, freeze_id) as tmpdir:
+            if temp_dir is not None:
+                print(f"Freeze {freeze_id}: temporary files in {tmpdir}",
+                      flush=True)
             # The fetch connection is closed before the long qtlreaper run so
             # MySQL can never time it out while we are not using it.
             with dbconnection(**db_config) as conn:
@@ -346,6 +367,11 @@ def main():
     parser.add_argument(
         "--batch-size", type=int, default=1000,
         help="Batch size for ProbeSetXRef updates.")
+    parser.add_argument(
+        "--temp-dir", default=None,
+        help="Directory to keep intermediate files in. The directory is "
+             "created if missing and its per-freeze subdirectories are left "
+             "for the user to clean up.")
     args = parser.parse_args()
 
     run_qtl_reaper(
@@ -354,7 +380,8 @@ def main():
         args.ProbeSetFreezeIds,
         qtlreaper=args.qtlreaper,
         min_strains=args.min_strains,
-        batch_size=args.batch_size)
+        batch_size=args.batch_size,
+        temp_dir=args.temp_dir)
 
 
 if __name__ == "__main__":
