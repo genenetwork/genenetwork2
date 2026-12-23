@@ -99,19 +99,10 @@ def _mouse_rows(gene_col, diff_col=None, debug_links=True):
                 "cmd=Retrieve&dopt=Graphics&list_uids=%s" % the_go["GeneID"])
 
             if the_go["snpCount"]:
+                # The SNP browser this used to link to lived in GN1; the count
+                # stays, and the link explains why it leads nowhere now.
                 snp_string = make_link(
-                    ("http://genenetwork.org/webqtl/main.py?"
-                     "FormID=snpBrowser&"
-                     "chr={}&"
-                     "start={}&"
-                     "end={}&"
-                     "geneName={}&"
-                     "s1={}&s2=%d").format(
-                         the_go["Chr"],
-                         the_go["TxStart"],
-                         the_go["TxEnd"],
-                         the_go["GeneSymbol"],
-                         (diff_col or [""])[0]),
+                    "/gn1?feature=the%20GN1%20SNP%20browser",
                     str(the_go["snpCount"]),
                     target="_blank",
                     Class="normalsize")

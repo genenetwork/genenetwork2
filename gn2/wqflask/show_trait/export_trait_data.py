@@ -93,7 +93,10 @@ def get_export_metadata(trait_metadata):
             ["Journal: ", (this_trait.journal if this_trait.journal else "N/A")])
 
         metadata.append(
-            ["Dataset Link: ", "http://gn1.genenetwork.org/webqtl/main.py?FormID=sharinginfo&InfoPageName=" + dataset.name])
+            # GN1's dataset sharing page is gone; this deployment has its own
+            # dataset page, and an exported file should point at something that
+            # answers.
+            ["Dataset Link: ", "https://genenetwork.org/datasets/" + dataset.name])
     else:
         metadata.append(["Record ID: ", trait_id])
         metadata.append(["Trait URL: ", "http://genenetwork.org/show_trait?trait_id=" + \

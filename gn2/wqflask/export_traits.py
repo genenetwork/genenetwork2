@@ -68,7 +68,9 @@ def export_traitlist(targs):
     if 'accession_id' in targs:
         if targs['accession_id'] != "None":
             metadata.append(
-                ["Metadata Link: http://genenetwork.org/webqtl/main.py?FormID=sharinginfo&GN_AccessionId=" + targs['accession_id']])
+                # The page this used to link to was GN1's; the accession itself
+                # is still the useful part of the line.
+                ["GN Accession: " + targs['accession_id']])
     metadata.append(
         ["Export Date: " + datetime.datetime.now().strftime("%B %d, %Y")])
     metadata.append(

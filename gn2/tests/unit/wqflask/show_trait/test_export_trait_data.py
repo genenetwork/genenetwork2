@@ -57,7 +57,7 @@ class TestExportTraits(unittest.TestCase):
                     ["Authors: ", "XL_1"],
                     ["Title: ", "Trait_1 title"],
                     ["Journal: ", "N/A"],
-                    ["Dataset Link: ", "http://gn1.genenetwork.org/webqtl/main.py?FormID=sharinginfo&InfoPageName=HC_M2_0606_P"],
+                    ["Dataset Link: ", "https://genenetwork.org/datasets/HC_M2_0606_P"],
                     ["Export Date: ", "August 08, 2022"],
                     ["Export Time: ", "19:02 GMT"]]
 
