@@ -170,38 +170,7 @@
                                data-toggle="dropdown"
                                aria-haspopup="true"
                                aria-expanded="false">Help <span class="caret"></span></a>
-                            <ul class="dropdown-menu">
-                                <li>
-                                    <a href="{{ url_for("gn_docs_blueprint.references") }}">References</a>
-                                </li>
-                                <li>
-                                    <a href="/tutorials">Webinars, Tutorials/Primers</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_for("gn_docs_blueprint.blogs_list") }}">Blogs</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_for("gn_docs_blueprint.glossary") }}">Glossary of Term</a>
-                                </li>
-                                <li>
-                                    <a href="/help">FAQ</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_for("gn_docs_blueprint.policies") }}">Policies</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_for("gn_docs_blueprint.links") }}">Links</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_for("gn_docs_blueprint.facilities") }}">Facilities</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_for("gn_docs_blueprint.environments") }}">Environments</a>
-                                </li>
-                                <li>
-                                    <a href="{{ url_for("gn_docs_blueprint.news") }}">News</a>
-                                </li>
-                            </ul>
+                            {% include "_menu_help.html" %}
                         </li>
                         <li>
                             <a href="/help"
@@ -209,67 +178,7 @@
                                data-toggle="dropdown"
                                aria-haspopup="true"
                                aria-expanded="false">Tools <span class="caret"></span> </a>
-                            <ul class="dropdown-menu">
-								{% if can_batch_edit %}
-								<li>
-									<a href="/datasets/batch_edit">Batch Edit</a>
-								</li>
-								<li>
-									<a href="/datasets/diffs">Apply or Reject Edits</a>
-								</li>
-								{% endif %}
-								<li>
-									<a href="/genewiki">GeneWiki</a>
-								</li>
-								<li>
-                                    <a href="/snp_browser">Variant Browser</a>
-                                </li>
-                                <li>
-                                </li>
-                                <li>
-                                    <a href="https://systems-genetics.org/">Systems Genetics PheWAS</a>
-                                </li>
-                                <li>
-                                </li>
-                                <li>
-                                </li>
-                                <li>
-                                    <a href="https://info.genenetwork.org/">Public Datasets</a>
-                                </li>
-                                <li>
-                                    <a href="https://r-forge.r-project.org/R/?group_id=52">R/qtlDesign</a>
-                                </li>
-                                <li>
-                                    <a href="https://github.com/senresearch/BigRiverQTLPlots.jl">BigRiverQTLPlots.jl</a>
-                                </li>
-                                <li>
-                                    <a href="https://github.com/senresearch/BulkLMM.jl">BulkLMM.jl</a>
-                                </li>
-                                <li>
-                                    <a href="https://github.com/senresearch/MetabolomicsWorkbenchAPI.jl">MetabolomicsWorkbenchAPI.jl</a>
-                                </li>
-                                <li>
-                                    <a href="https://github.com/senresearch/GeneNetworkAPI.jl">GeneNetworkAPI.jl</a>
-                                </li>
-                                <li>
-                                    <a href="https://github.com/senresearch/MatrixLMnet.jl">MatrixLMnet.jl</a>
-                                </li>
-                                <li>
-                                    <a href="https://github.com/senresearch/MatrixLM.jl">MatrixLM.jl</a>
-                                </li>
-                                <li>
-                                    <a href="https://github.com/senresearch/Helium.jl">Helium.jl</a>
-                                </li>
-                                <li>
-                                    <a href="https://github.com/senresearch/GeneticScreens.jl">GeneticScreens.jl</a>
-                                </li>
-                                <li>
-                                    <a href="https://github.com/senresearch/FlxQTL.jl">FlxQTL.jl</a>
-                                </li>
-                                <li>
-                                    <a href="https://github.com/senresearch/LiteQTL.jl">LiteQTL.jl</a>
-                                </li>
-                            </ul>
+                            {% include "_menu_tools.html" %}
                         </li>
                         {% if g.user_session %}
                             <li>

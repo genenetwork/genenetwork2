@@ -174,10 +174,30 @@ def __merge_links__(brand, links_default, links_order):
     return brand
 
 
+def __load_brand_templates__(brand):
+    """Let a brand override a core template by name, without touching core.
+
+    A brand's templates/ directory is searched first and everything else falls
+    through to this repository's templates.  That is what makes the fragments a
+    menu is made of brand-editable (a footer list with markup in it, say) while
+    the other 200 templates stay shared -- and it is why the override list should
+    stay small: an overridden template is a copy that can fall behind.
+    """
+    root = app.config.get("WEBSERVER_BRANDING_DIR")
+    name = brand.get("name")
+    if not (root and name):
+        return
+    directory = Path(root) / str(name) / "templates"
+    if directory.is_dir():
+        app.jinja_loader = jinja2.ChoiceLoader(
+            [jinja2.FileSystemLoader(str(directory)), app.jinja_loader])
+
+
 BRAND = __merge_links__(__load_brand__(),
                        app.config.get("LINKS_DEFAULT") or {},
                        app.config.get("LINKS_ORDER") or [])
 app.config["BRAND"] = BRAND
+__load_brand_templates__(BRAND)
 
 
 @app.context_processor
