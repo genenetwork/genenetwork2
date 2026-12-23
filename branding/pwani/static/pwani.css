@@ -1,0 +1,73 @@
+/* PWANI branding.
+ *
+ * Palette taken from pu.ac.ke (their template stylesheet): the blue that carries
+ * the site (#0345BF, 73 uses there), the orange accent (#f68e13) and the near
+ * black navy of their headings (#0c1f38).  Everything here is an override of
+ * the core stylesheets, which are loaded first, so nothing in the repository has
+ * to know about this file.
+ *
+ * Deliberately not themed: .navbar.navbar-debug.  In a debug build the bar is
+ * red on purpose -- it says "this is not production" -- and a brand must not
+ * quietly take that away.
+ */
+:root {
+    --pwani-primary: #0345BF;
+    --pwani-primary-dark: #033a9e;
+    --pwani-accent: #f68e13;
+    --pwani-ink: #0c1f38;
+}
+
+a,
+a:visited {
+    color: var(--pwani-primary);
+}
+
+a:hover,
+a:focus {
+    color: var(--pwani-accent);
+}
+
+h1, h2, h3, h4 {
+    color: var(--pwani-ink);
+}
+
+/* the navigation bar, except in a debug build */
+.navbar.navbar-inverse:not(.navbar-debug) {
+    background-color: var(--pwani-primary);
+    border-color: var(--pwani-primary-dark);
+}
+
+.navbar.navbar-inverse:not(.navbar-debug) .nav > li > a:hover,
+.navbar.navbar-inverse:not(.navbar-debug) .nav > li > a:focus {
+    background-color: var(--pwani-primary-dark);
+}
+
+.btn-primary {
+    background-color: var(--pwani-primary);
+    border-color: var(--pwani-primary-dark);
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: var(--pwani-primary-dark);
+    border-color: var(--pwani-primary-dark);
+}
+
+footer.footer {
+    border-top: 3px solid var(--pwani-primary);
+}
+
+.pagination > .active > a,
+.pagination > .active > span {
+    background-color: var(--pwani-primary);
+    border-color: var(--pwani-primary);
+}
+
+/* the brand mark sits in the navigation bar next to the name */
+.navbar-brand-logo {
+    height: 30px;
+    margin-top: -5px;
+    margin-right: 8px;
+    vertical-align: middle;
+}

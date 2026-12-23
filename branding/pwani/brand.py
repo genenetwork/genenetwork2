@@ -15,10 +15,10 @@ TODO(pwani):
 """
 
 NAME = "PWANI"
-TITLE = "PWANI GeneNetwork"
-TAGLINE = "at Pwani University"
-LOGO = None             # e.g. "/brand/logo.svg" once the file is here
-FAVICON = None
-CSS = []                # e.g. ["/brand/pwani.css"]
+TITLE = "Pwani University GeneNetwork"
+TAGLINE = "Pwani University, Kenya"
+LOGO = "/brand/pwani-university-logo1.png"   # from pu.ac.ke
+FAVICON = "/brand/pwani-university-logo1.png"   # the university mark, same file
+CSS = ["/brand/pwani.css"]
 FOOTER_HTML = None
 CONTACT = None

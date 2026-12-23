@@ -24,7 +24,8 @@ import jinja2
 from flask_session import Session
 from authlib.jose import JsonWebKey
 from cachelib import FileSystemCache
-from flask import g, Flask, flash, session, Response, redirect, current_app, request
+from flask import (g, Flask, flash, session, Response, redirect, current_app, request,
+                   abort, send_from_directory)
 
 
 from gn2.utility import formatting
@@ -160,6 +161,21 @@ app.config["BRAND"] = BRAND
 def __inject_brand__():
     """Make {{ brand.* }} available to every template."""
     return {"brand": app.config["BRAND"]}
+
+
+@app.route("/brand/<path:filename>")
+def brand_static(filename):
+    """Serve a selected brand's assets (logo, favicon, stylesheet).
+
+    The brand directory lives outside the application tree -- it is mounted
+    read-only in a container -- so url_for('static') cannot reach it, and that is
+    the point: a brand is data an operator supplies, not files in the image.
+    """
+    name = app.config["BRAND"].get("name")
+    root = app.config.get("WEBSERVER_BRANDING_DIR")
+    if not (name and root):
+        abort(404)
+    return send_from_directory(str(Path(root) / str(name) / "static"), filename)
 
 
 # Registering blueprints

@@ -4,29 +4,17 @@
     <head>
       <meta charset="utf-8">
       <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-	<title>{% if is_test_feature_enabled %}[CD] {% endif %}{% block title %}{% endblock %}GeneNetwork 2</title>
+	<title>{% if is_test_feature_enabled %}[CD] {% endif %}{% block title %}{% endblock %}{{ brand.title }}</title>
         <meta name="description" content="">
         <meta name="author" content="">
         <script type="text/javascript">var pageLoadStart = Date.now();</script>
-	{% if is_test_feature_enabled %}
+	{# The brand's mark, or the one this repository ships. #}
 	<link rel="icon"
 	      type="image/png"
-	      sizes="64x64"
-	      href="/static/new/images/CITGLogo-CD.png">
+	      href="{{ brand.favicon or '/static/new/images/CITGLogo-CD.png' }}">
 	<link rel="apple-touch-icon"
 	      type="image/png"
-	      sizes="64x64"
-	      href="/static/new/images/CITGLogo-CD.png">
-	{% else %}
-        <link rel="icon"
-              type="image/png"
-              sizes="64x64"
-              href="/static/new/images/CITGLogo.png">
-        <link rel="apple-touch-icon"
-              type="image/png"
-              sizes="64x64"
-              href="/static/new/images/CITGLogo.png">
-	{% endif %}
+	      href="{{ brand.favicon or '/static/new/images/CITGLogo-CD.png' }}">
         <link REL="stylesheet"
               TYPE="text/css"
               href="{{ url_for('css', filename='bootstrap/css/bootstrap.css') }}" />
@@ -58,6 +46,11 @@
               type="text/css"
               href="{{ url_for('css', filename='fontawesome/css/font-awesome.min.css') }}" />
         {% block css %}{% endblock %}
+        {# A brand's stylesheets come last -- after the page's own -- because they
+           are overrides of the palette, not additions to it. #}
+        {% for stylesheet in brand.css %}
+        <link rel="stylesheet" type="text/css" href="{{ stylesheet }}" />
+        {% endfor %}
         <style>
          .form-rounded {
              border-radius: 1rem;
@@ -147,7 +140,7 @@
                     <ul class="nav navbar-nav">
                         <li style="margin-right: 20px;">
                             <a href="/" style="font-weight: bold;">
-				GeneNetwork
+				{% if brand.logo %}<img class="navbar-brand-logo" src="{{ brand.logo }}" alt="{{ brand.title }}">{% endif %}{{ brand.title }}{% if brand.tagline %} <small>{{ brand.tagline }}</small>{% endif %}
 				{% if is_test_feature_enabled %}
 				[CD]
 				{% endif %}
