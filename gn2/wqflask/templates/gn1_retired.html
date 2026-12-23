@@ -1,0 +1,43 @@
+{% extends "index_page.html" %}
+{% block title %}GN1 is no longer supported{% endblock %}
+{% block content %}
+<!-- Start of body -->
+    <div class="container">
+        <h2>GN1 is no longer supported</h2>
+
+        <p>
+            Classic GeneNetwork 1 (GN1) has been retired and is no longer
+            publicly available, which is why the link you followed led to a dead
+            end{% if feature %} &ndash; it was pointing at the GN1 feature
+            <strong>{{ feature }}</strong>{% endif %}.
+        </p>
+
+        <p>
+            If you want this functionality reinstated, please take it up with
+            the GeneNetwork development team and we can see whether we can bring
+            it to the updated version of GeneNetwork:
+        </p>
+
+        <ul>
+            <li>
+                open an issue at
+                <a href="https://github.com/genenetwork/genenetwork2/issues"
+                   target="_blank" rel="noopener">github.com/genenetwork/genenetwork2/issues</a>,
+                describing what you wanted to do; or
+            </li>
+            <li>
+                write to the team at
+                <a href="mailto:pjotr.public01@thebird.nl">pjotr.public01@thebird.nl</a>.
+            </li>
+        </ul>
+
+        <p>
+            What is already here in the current GeneNetwork: trait and dataset
+            pages, mapping with GEMMA, R/qtl, R/qtl2 and QTLReaper, the
+            correlation tools (sample, tissue, literature, partial), collections,
+            and the <a href="/help">help</a> and <a href="/glossary">glossary</a>
+            pages.
+        </p>
+    </div>
+<!-- End of body -->
+{% endblock %}

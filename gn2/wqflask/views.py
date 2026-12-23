@@ -1904,10 +1904,23 @@ def snp_browser_table():
         return flask.jsonify(current_page)
 
 
+@app.route("/gn1", methods=('GET',))
+def gn1_retired_page():
+    """Explain that GN1 is gone, and where to ask for the feature back.
+
+    GN1 is no longer public, so every link that used to point into it lands
+    here rather than on a dead host: the page says why, names the feature that
+    was asked for, and tells the reader who to ask about bringing it forward.
+    """
+    return render_template("gn1_retired.html",
+                           feature=request.args.get("feature", ""))
+
+
 @app.route("/tutorial/WebQTLTour", methods=('GET',))
 def tutorial_page():
-    # Currently just links to GN1
-    return redirect("http://gn1.genenetwork.org/tutorial/WebQTLTour/")
+    """The WebQTL tour lived in GN1; say so instead of redirecting into a host
+    that no longer answers."""
+    return render_template("gn1_retired.html", feature="WebQTL tutorial")
 
 
 @app.route("/tutorial/security", methods=('GET',))
