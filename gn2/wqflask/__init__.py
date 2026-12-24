@@ -127,25 +127,38 @@ def __load_brand__():
     logo of its own.
 
     A brand directory that does not exist, or a brand.py that cannot be read, is
-    a configuration error worth failing on at start-up rather than serving a
-    half-branded site.
+    a configuration error -- but one that must not take the site down: the
+    brand is data an operator owns, and a brand directory that failed to mount
+    (a container mount point, a typo in WEBSERVER_BRANDING_DIR) would otherwise
+    kill every worker at import time.  It is logged as an error and the shipped
+    BRAND is served instead, so the site stays up and the mistake is visible.
     """
     brand = dict(app.config.get("BRAND") or {})
     name = app.config.get("WEBSERVER_BRANDING")
     if not name:
         return brand
     if not re.fullmatch(r"[A-Za-z0-9_-]+", str(name)):
-        raise SystemExit(f"WEBSERVER_BRANDING={name!r} is not a plain name")
+        app.logger.error("WEBSERVER_BRANDING=%r is not a plain name; "
+                         "serving the shipped brand", name)
+        return brand
     root = app.config.get("WEBSERVER_BRANDING_DIR")
     if not root:
-        raise SystemExit(
-            "WEBSERVER_BRANDING is set but WEBSERVER_BRANDING_DIR is not: the "
-            "brand has nowhere to be read from")
+        app.logger.error("WEBSERVER_BRANDING=%s is set but "
+                         "WEBSERVER_BRANDING_DIR is not: the brand has nowhere "
+                         "to be read from; serving the shipped brand", name)
+        return brand
     source = Path(root) / str(name) / "brand.py"
     if not source.is_file():
-        raise SystemExit(f"no brand file at {source}")
+        app.logger.error("no brand file at %s; serving the shipped brand "
+                         "(is %s mounted?)", source, root)
+        return brand
     namespace = {}
-    exec(compile(source.read_text(), str(source), "exec"), namespace)
+    try:
+        exec(compile(source.read_text(), str(source), "exec"), namespace)
+    except Exception:
+        app.logger.exception("brand file %s cannot be read; serving the "
+                             "shipped brand", source)
+        return brand
     for key, value in namespace.items():
         # brand.py is written in the conventional UPPERCASE (TITLE, LOGO, ...);
         # the dictionary the templates read is lowercase.
