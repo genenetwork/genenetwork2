@@ -43,6 +43,22 @@ blogs_blueprint = Blueprint("blogs_blueprint", __name__)
 gn_docs_blueprint = Blueprint("gn_docs_blueprint", __name__)
 
 
+class DocumentationNotConfigured(RuntimeError):
+    """A branded site has no documentation tree of its own.
+
+    Not a 500: nothing is broken in the code.  The site is branded and its
+    gn-docs checkout is missing or incomplete -- a configuration of this
+    deployment -- and the page must say that rather than show another site's
+    text.
+    """
+
+
+def _brand_name():
+    """The brand this deployment serves, or "" if it serves the shipped one."""
+    from flask import current_app
+    return str(current_app.config.get("WEBSERVER_BRANDING") or "")
+
+
 def fetch_raw_markdown(file_path):
     """Return a page from the gn-docs repository: {"content": ..., ...}.
 
@@ -57,6 +73,13 @@ def fetch_raw_markdown(file_path):
 
     Each attempt that fails says which source it was, so a 500 names the reason
     instead of the bare traceback of whichever came last.
+
+    A *branded* site stops after step 1.  Sources 2 and 3 read the upstream
+    tree, and upstream's glossary, links and policies are not this site's: they
+    name the other institution and describe its deployment.  Serving them under
+    a brand misattributes the text silently, so a brand without its own docs
+    tree gets a notice saying so (DocumentationNotConfigured) and only an
+    unbranded deployment falls back.
     """
     from gn2.utility.tools import GN_GUILE_SERVER_URL, get_setting
     import os
@@ -74,6 +97,13 @@ def fetch_raw_markdown(file_path):
             last = f"{path}: {exc}"
     else:
         last = "GN_DOCS_DIR is not set"
+
+    brand = _brand_name()
+    if brand:
+        raise DocumentationNotConfigured(
+            f"{file_path} is not in this site's documentation tree ({last}), "
+            f"and the site is branded ({brand}) so the upstream text is not "
+            f"served in its place")
 
     safe_query = urllib.parse.urlencode({"file_path": file_path})
     try:

@@ -32,6 +32,7 @@ import traceback
 import math
 import uuid
 import urllib.parse
+from pathlib import Path
 
 from functools import reduce
 from collections import defaultdict
@@ -69,6 +70,7 @@ import werkzeug
 from gn2.wqflask import app
 from gn2.wqflask import search_results
 from gn2.wqflask import server_side
+from gn2.wqflask.api.markdown import DocumentationNotConfigured
 from gn2.wqflask.flask_extensions import render_template
 
 # Used by YAML in marker_regression
@@ -237,6 +239,23 @@ def error_response(message, status_code=500, log=None, stack=None):
             payload["log"] = log
         return jsonify(payload), status_code
     return render_error_page(message, status_code, stack=stack)
+
+
+@app.errorhandler(DocumentationNotConfigured)
+def handle_documentation_not_configured(e):
+    """A branded site asked for a page its own docs tree does not have.
+
+    The page names the page and states that another site's documentation is not
+    served in its place; the log names what was tried.  A 503, because it is
+    this deployment's configuration that is incomplete."""
+    app.logger.warning("documentation not configured: %s", e)
+    resp = make_response(render_template(
+        "docs_not_configured.html",
+        file_title=(Path(str(e).split(" is not in")[0]).stem
+                    or "Documentation"),
+        detail=str(e)))
+    resp.status_code = 503
+    return resp
 
 
 @app.errorhandler(NoMappingResultsError)

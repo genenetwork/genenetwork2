@@ -1,0 +1,25 @@
+{% extends "index_page.html" %}
+{% block title %}{{ file_title|capitalize }}{% endblock %}
+{% block content %}
+<div class="container" style="max-width: 46em; margin-top: 2em;">
+  <h2>{{ file_title }}</h2>
+  <p>
+    This page is not available on {{ brand.name|default("this site") }}.
+  </p>
+  <p>
+    A site that runs under its own brand carries its own documentation: the
+    glossaries, links and policies of another GeneNetwork deployment name
+    another institution and describe another deployment, so they are not shown
+    here in its place. This site's documentation tree does not have this page.
+  </p>
+  <p style="color: #555;">
+    If you run this site: mount the gn-docs checkout at
+    <code>GN_DOCS_DIR</code> (in a container,
+    <code>/etc/genenetwork/gn-docs</code>), or remove the brand to serve the
+    upstream text.
+  </p>
+  {% if detail %}
+  <p style="color: #777; font-size: 90%;">Tried: {{ detail }}</p>
+  {% endif %}
+</div>
+{% endblock %}
